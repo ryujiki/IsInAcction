@@ -1,0 +1,407 @@
+.detail {
+  container-type: inline-size;
+  --detail-accent: #2b679b;
+}
+
+.header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .9rem;
+  margin-bottom: 1.15rem;
+}
+
+.headerIcon {
+  display: grid;
+  width: clamp(2.6rem, 3.9vw, 4rem);
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: .9rem;
+  background: #e2eef9;
+  color: var(--detail-accent);
+}
+
+.headerIcon svg {
+  width: 62%;
+  height: auto;
+}
+
+.header h3,
+.dialogHeader h3 {
+  color: var(--color-ink);
+  font-size: clamp(1.2rem, 1.66vw, 1.72rem);
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+
+.header p {
+  margin-top: .2rem;
+  color: var(--color-muted);
+  font-size: clamp(.88rem, 1.03vw, 1.05rem);
+  line-height: 1.42;
+}
+
+.close {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  align-self: start;
+  place-items: center;
+  border-radius: .5rem;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.close:hover {
+  background: #e9f1f9;
+  color: var(--color-ink);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.65rem, 1.2vw, 1.2rem);
+}
+
+.tile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(.65rem, 1.25vw, 1.25rem);
+  min-height: 5.2rem;
+  padding: .78rem clamp(.78rem, 1.2vw, 1.2rem);
+  border: 1px solid var(--color-frame);
+  border-radius: .88rem;
+  background: linear-gradient(145deg, #f5f9fd, #eaf2fa);
+}
+
+.tileIcon {
+  width: clamp(1.7rem, 2.35vw, 2.5rem);
+  height: auto;
+  color: var(--detail-accent);
+}
+
+.tileValue {
+  display: block;
+  font-size: clamp(1.42rem, 2.12vw, 2.15rem);
+  font-weight: 760;
+  line-height: 1.08;
+  letter-spacing: -.045em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tileLabel {
+  margin-top: .23rem;
+  color: var(--color-muted);
+  font-size: clamp(.85rem, 1.02vw, 1.04rem);
+  line-height: 1.32;
+}
+
+.adoptionLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.55fr) minmax(14.5rem, 1fr);
+  align-items: start;
+  gap: clamp(.9rem, 1.4vw, 1.45rem);
+}
+
+.adoptionMain {
+  min-width: 0;
+}
+
+.management {
+  margin-top: .45rem;
+  border: 1px solid #dfebf6;
+  border-radius: .95rem;
+  background: #edf5fc;
+}
+
+.management h4 {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .9rem 1rem;
+  border-radius: .9rem .9rem 0 0;
+  background: #e0edf9;
+  font-size: clamp(1.03rem, 1.23vw, 1.28rem);
+  font-weight: 730;
+  letter-spacing: -.025em;
+}
+
+.management h4 svg {
+  flex: none;
+  color: var(--detail-accent);
+}
+
+.management p {
+  padding: .85rem 1rem 1rem;
+  color: var(--color-muted);
+  font-size: .96rem;
+  line-height: 1.5;
+}
+
+.chart {
+  margin-top: .9rem;
+  padding: .7rem clamp(.65rem, 1.25vw, 1.25rem) .8rem;
+  border: 1px solid var(--color-frame);
+  border-radius: .88rem;
+  background: #f7faff;
+}
+
+.chart figcaption {
+  margin-bottom: .95rem;
+  font-size: clamp(1rem, 1.29vw, 1.33rem);
+  font-weight: 730;
+  letter-spacing: -.025em;
+}
+
+.chart[data-compact='true'] {
+  margin: 0;
+  padding: .78rem .85rem .42rem;
+  border: 0;
+  background: transparent;
+}
+
+.chart[data-compact='true'] figcaption {
+  font-size: 1rem;
+  line-height: 1.28;
+}
+
+.chart[data-compact='true'] .plot {
+  height: clamp(8.5rem, 11vw, 12rem);
+}
+
+.chart[data-compact='true'] .plotPoint span {
+  font-size: .75rem;
+}
+
+.chartGrid {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: .52rem .65rem;
+}
+
+.axis {
+  position: relative;
+  min-width: 2.4rem;
+  color: var(--color-muted);
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.axis span {
+  position: absolute;
+  inset-inline-end: 0;
+  transform: translateY(-50%);
+}
+
+.plot {
+  position: relative;
+  height: clamp(8.5rem, 10.2vw, 10.8rem);
+  border-inline-start: 1px solid #bccde0;
+}
+
+.plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.plot line {
+  stroke: #dce7f2;
+}
+
+.plotPoint {
+  position: absolute;
+  width: .58rem;
+  height: .58rem;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--trend-line, #276ba6);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.plotPoint span {
+  position: absolute;
+  inset-block-end: calc(100% + .28rem);
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--color-ink);
+  font-size: clamp(.69rem, 1vw, 1rem);
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.months {
+  display: grid;
+  grid-column: 2;
+  color: var(--color-muted);
+  font-size: .8rem;
+  text-align: center;
+}
+
+.shortMonth {
+  display: none;
+}
+
+.chart[data-compact='true'] .longMonth {
+  display: none;
+}
+
+.chart[data-compact='true'] .shortMonth {
+  display: inline;
+}
+
+.metadata {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem clamp(.75rem, 1.2vw, 1.22rem);
+  margin-top: 1rem;
+  padding-top: .85rem;
+  border-top: 1px solid var(--color-frame);
+  color: var(--color-muted);
+  font-size: .84rem;
+}
+
+.metadata > span,
+.methodLink {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+}
+
+.metadata svg,
+.methodLink svg {
+  flex: none;
+  color: var(--color-accent);
+}
+
+.methodLink {
+  border-radius: .25rem;
+  color: #245b89;
+  cursor: pointer;
+  font-size: .86rem;
+  font-weight: 620;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.methodLink:hover {
+  color: #17446e;
+}
+
+.note {
+  display: flex;
+  align-items: center;
+  gap: .68rem;
+  margin-top: .95rem;
+  padding: .65rem .82rem;
+  border-radius: .65rem;
+  background: #e5f0fa;
+  color: #31526e;
+  font-size: .91rem;
+  line-height: 1.4;
+}
+
+.note svg {
+  flex: none;
+  color: var(--detail-accent);
+}
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: min(calc(100% - 2rem), 33rem);
+  max-height: min(calc(100dvh - 2rem), 36rem);
+  margin: auto;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  overflow: auto;
+  border: 1px solid var(--color-frame);
+  border-radius: 1.1rem;
+  background: #fbfdff;
+  box-shadow: 0 15px 55px #182e5450;
+  color: var(--color-ink);
+}
+
+.dialog::backdrop {
+  background: #172d4c69;
+}
+
+.dialogHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: .75rem;
+  padding-bottom: .75rem;
+  border-bottom: 1px solid var(--color-frame);
+}
+
+.dialogBody {
+  display: grid;
+  gap: .75rem;
+  margin-top: .9rem;
+  color: var(--color-muted);
+  line-height: 1.5;
+}
+
+.formula {
+  padding: .65rem .75rem;
+  border-radius: .6rem;
+  background: #eaf3fc;
+  color: var(--color-ink);
+  font-weight: 690;
+  font-variant-numeric: tabular-nums;
+}
+
+@container (max-width: 57rem) {
+  .adoptionLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .management {
+    margin-top: 0;
+  }
+}
+
+@container (max-width: 37rem) {
+  .header {
+    align-items: start;
+    gap: .65rem;
+  }
+
+  .tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tile {
+    min-height: 4.25rem;
+  }
+
+  .months {
+    font-size: .72rem;
+  }
+
+  .longMonth {
+    display: none;
+  }
+
+  .shortMonth {
+    display: inline;
+  }
+}
+
+@container (max-width: 25rem) {
+  .header > div {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+
+  .header .close {
+    grid-area: 1 / 3;
+  }
+}

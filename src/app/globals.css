@@ -1,0 +1,25 @@
+@import "tailwindcss" source("../");
+
+@theme static {
+  --font-sans: 'Inter Variable', Inter, 'Segoe UI', sans-serif;
+  --color-canvas: #f3f6fb;
+  --color-ink: #152238;
+  --color-muted: #445871;
+  --color-accent: #3a6389;
+  --color-card: #fcfdff;
+  --color-frame: #dce5f0;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    color: var(--color-ink);
+    background: var(--color-canvas);
+    font-synthesis: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid #225f9a;
+    outline-offset: 4px;
+  }
+}

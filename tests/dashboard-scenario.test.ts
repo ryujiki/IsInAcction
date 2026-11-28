@@ -1,0 +1,136 @@
+import { and, eq } from "drizzle-orm";
+import { migrate } from "drizzle-orm/better-sqlite3/migrator";
+import { afterEach, beforeEach, expect, test } from "vitest";
+import { getObservations, getValue, scenarioReportId } from "@/lib/dashboard";
+import { getShareHeatmapCells, getUsageHeatmapCell } from "@/lib/dashboard-heatmap";
+import { getDefectSavings, getLogisticsComparisons, getScenarioPurchase, getTransportCosts, getTransportSavings, rateTrend, trendPoints } from "@/lib/dashboard-scenario";
+import { getDashboardReport, getDashboardScenario } from "@/server/dashboard";
+import { openDatabase } from "@/server/db/database";
+import { dashboardObservations } from "@/server/db/schema";
+import { seedDashboardData } from "../scripts/dashboard-data";
+import { seedDashboardScenario } from "../scripts/dashboard-scenario";
+
+let database: ReturnType<typeof openDatabase>;
+
+beforeEach(() => {
+  database = openDatabase(":memory:");
+  migrate(database.db, { migrationsFolder: "drizzle" });
+  seedDashboardScenario(database.db);
+});
+
+afterEach(() => database.close());
+
+test("reconciles usage, survey responses and spending across all seven teams", () => {
+  const scenario = getDashboardScenario(database.db)!;
+  expect(scenario.asOf).toBe("2026-11");
+  expect(scenario.teams).toHaveLength(7);
+  expect(scenario.people).toMatchObject({
+    employees: 340,
+    activeUsers: 227,
+    skills: { total: 340 },
+    satisfaction: { responses: 191 },
+  });
+  expect(scenario.people.usage).toBeCloseTo(227 / 340 * 100);
+  expect(scenario.people.satisfaction.value).toBeCloseTo(816 / 191);
+  expect(scenario.totals).toEqual({ software: 7770, investments: 137100, firstYear: 230340, hours: 511, laborValue: 21578 });
+  expect(scenario.totals.firstYear).toBe(scenario.totals.software! * 12 + scenario.totals.investments!);
+
+  for (const team of scenario.teams) {
+    expect(team.rows.every((row) => row.precision === "modeled" ||
+      (team.department.id === "marketing" && row.metric === "campaign-revenue" && row.precision === "chart_estimate"))).toBe(true);
+    expect(team.people.skills.total).toBe(team.people.employees);
+    expect(team.people.satisfaction.responses).toBeLessThanOrEqual(team.people.activeUsers!);
+    expect(team.people.activeUsers).toBeLessThanOrEqual(team.people.employees!);
+    for (const license of getObservations(team.rows, "license-seats")) {
+      expect(getValue(team.rows, "tool-users", license.category)).toBeLessThanOrEqual(license.value);
+      expect(license.value).toBeLessThanOrEqual(team.people.employees!);
+    }
+    for (const tool of getObservations(team.rows, "tool-users")) {
+      expect(tool.value).toBeLessThanOrEqual(team.people.activeUsers!);
+    }
+  }
+});
+
+test("uses the twelve monthly campaign revenue points for the Marketing trend", () => {
+  const marketing = getDashboardScenario(database.db)!.teams.find(({ department }) => department.id === "marketing")!;
+  const points = trendPoints(marketing.rows, "campaign-revenue");
+
+  expect(points).toHaveLength(12);
+  expect(points[0]).toMatchObject({ period: "2025-12", value: 535000, precision: "chart_estimate" });
+  expect(points.at(-1)).toMatchObject({ period: "2026-11", value: 610000, precision: "modeled" });
+  expect(Math.round((points.at(-1)!.value / points[0].value - 1) * 100)).toBe(14);
+  expect(trendPoints(marketing.rows, "engagement-rate")).toHaveLength(10);
+});
+
+test("gives identical displayed Gen AI usage rates the same color", () => {
+  const scenario = getDashboardScenario(database.db)!;
+  const cells = scenario.teams.map(({ people }) => getUsageHeatmapCell(people.usage));
+
+  expect(cells.map(({ value, tone }) => [value, tone])).toEqual([
+    [85, "good"],
+    [71, "good"],
+    [76, "good"],
+    [55, "attention"],
+    [71, "good"],
+    [69, "medium"],
+    [60, "medium"],
+  ]);
+  expect([59.49, 59.5, 69.49, 69.5].map((value) => getUsageHeatmapCell(value).tone))
+    .toEqual(["attention", "medium", "medium", "good"]);
+  expect(getUsageHeatmapCell(null)).toEqual({ value: null });
+});
+
+test("groups rounded shares by column and preserves ties and missing values", () => {
+  const shares = [9.6, 10.4, 18, 31, null];
+
+  expect(getShareHeatmapCells(shares, "lower").map(({ value, tone }) => [value, tone])).toEqual([
+    [10, "good"], [10, "good"], [18, "medium"], [31, "attention"], [null, undefined],
+  ]);
+  expect(getShareHeatmapCells(shares, "higher").map(({ tone }) => tone))
+    .toEqual(["attention", "attention", "medium", "good", undefined]);
+  expect(getShareHeatmapCells([12.2, 12.3], "higher").map(({ tone }) => tone)).toEqual(["medium", "medium"]);
+});
+
+test("ties procurement, logistics and production totals to their underlying inputs", () => {
+  const scenario = getDashboardScenario(database.db)!;
+  const rows = (id: string) => scenario.teams.find(({ department }) => department.id === id)!.rows;
+  expect(getScenarioPurchase(rows("purchasing"))).toMatchObject({ withAi: 653420, withoutAi: 670700, difference: 17280 });
+
+  const production = rows("production");
+  const faulty = rateTrend(production, "faulty-units", "units-produced");
+  expect(faulty[0].value).toBeCloseTo(4.4);
+  expect(faulty.at(-1)!.value).toBeCloseTo(1.8);
+  expect(rateTrend(production, "ai-errors", "ai-operations").at(-1)!.value).toBeCloseTo(1.4);
+  expect(getDefectSavings(production, scenario.asOf)).toBe(8892);
+
+  const logistics = rows("logistics");
+  const figures = trendPoints(logistics, "transport-miles").map(({ period }) => getTransportCosts(logistics, period));
+  expect(figures).toHaveLength(12);
+  expect(figures.at(-1)).toMatchObject({ total: 136850 });
+  expect(figures.at(-1)!.lines.reduce((total, { value }) => total + value!, 0)).toBe(136850);
+  expect(getTransportSavings(logistics, scenario.asOf)).toBe(10200);
+  const comparisons = getLogisticsComparisons(logistics, scenario.asOf);
+  expect(comparisons.emissions[1]).toBeCloseTo(53.218);
+  expect(comparisons.delivery[1]).toBeCloseTo(1334 / 1390 * 100);
+  expect(comparisons.inventory[1]).toBeCloseTo(100 - 2750 / 28500 * 100);
+});
+
+test("refreshes modeled inputs and preserves archived and explicitly sourced values", () => {
+  const { db } = database;
+  seedDashboardData(db);
+  const size = db.select().from(dashboardObservations).all().length;
+  const license = (tool: string) => and(
+    eq(dashboardObservations.reportId, scenarioReportId("rd")),
+    eq(dashboardObservations.metric, "license-seats"),
+    eq(dashboardObservations.category, tool),
+  );
+  db.update(dashboardObservations).set({ value: 26 }).where(license("ChatGPT Business")).run();
+  db.update(dashboardObservations).set({ value: 15, precision: "reported" }).where(license("Microsoft 365 Copilot")).run();
+  expect(getDashboardScenario(db)!.totals.software).toBe(7820);
+
+  seedDashboardScenario(db);
+
+  expect(db.select().from(dashboardObservations).all()).toHaveLength(size);
+  expect(getDashboardScenario(db)!.totals.software).toBe(7800);
+  expect(getValue(getDashboardReport(db, "home")!.observations, "software-cost")).toBe(8280);
+});
