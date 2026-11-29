@@ -4,30 +4,28 @@ Use the dashboard to see how NuTeX uses generative AI, what it costs, and how it
 
 [Open the local dashboard](http://127.0.0.1:3000/) · [Find a dashboard view](#dashboard-views) · [Run locally](#run-locally) · [Data and calculations](#local-database)
 
-[![NuTeX Home showing the department navigation, color-coded AI metrics, satisfaction, skills, tools, and process times](docs/screenshots/home.png)](docs/screenshots/home.png)
+[![NuTeX Home showing 300 employees, the department heatmap, year-one AI costs, satisfaction, skills, tool usage, and process times](docs/screenshots/home-overview.png)](docs/screenshots/home-overview.png)
 
 ## Dashboard views
 
 Select a department from the list on the left of Home. Use **EN / DE** in the header to switch languages. The information icons explain how to read individual metrics.
 
-The live links open the local server after [startup](#run-locally). The **Screenshot** column opens each view at 1366 × 768. The images show the November 2026 planning scenario.
+Click any screenshot below to open the full image. The previews show the November 2026 planning scenario in English at a 1440 × 900 desktop viewport. The live links open the local dashboard after [startup](#run-locally).
 
 | Live view | What to look for | Screenshot |
 | --- | --- | --- |
-| [Home](http://127.0.0.1:3000/) | [Department heatmap](http://127.0.0.1:3000/#department-metrics), company totals, satisfaction, skills, tool usage, and process times | [Home preview](docs/screenshots/home.png) |
-| [R&D](http://127.0.0.1:3000/departments/rd) | [Hours saved, research process times, and the AI error rate](http://127.0.0.1:3000/departments/rd#research-trends) | [R&D preview](docs/screenshots/rd.png) |
-| [Marketing](http://127.0.0.1:3000/departments/marketing) | [Monthly campaign revenue and content interactions](http://127.0.0.1:3000/departments/marketing#marketing-results) | [Marketing preview](docs/screenshots/marketing.png) |
-| [Sales](http://127.0.0.1:3000/departments/sales) | Revenue from the team's accounts and time to first respond to customer inquiries | [Sales preview](docs/screenshots/sales.png) |
-| [Production](http://127.0.0.1:3000/departments/production) | Production volume, defect rates, AI errors, process times, and tool usage | [Production preview](docs/screenshots/production.png) |
-| [Logistics](http://127.0.0.1:3000/departments/logistics) | Transport costs, emissions, on-time delivery, inventory forecasts, and order processing time | [Logistics preview](docs/screenshots/logistics.png) |
-| [Purchasing](http://127.0.0.1:3000/departments/purchasing) | Cost comparison for the same order quantities and raw-material price forecast accuracy | [Purchasing preview](docs/screenshots/purchasing.png) |
-| [HR](http://127.0.0.1:3000/departments/hr) | Time to screen applications and create job advertisements | [HR preview](docs/screenshots/hr.png) |
+| [Home](http://127.0.0.1:3000/) | [Department heatmap and first-year AI cost comparison](http://127.0.0.1:3000/#department-metrics), plus AI satisfaction, skills, tool usage, and process times | <a href="docs/screenshots/home-overview.png"><img src="docs/screenshots/home-overview.png" alt="Home dashboard" width="220"></a> |
+| [R&D](http://127.0.0.1:3000/departments/rd) | [Hours Saved / Month, process analysis, and AI error rate](http://127.0.0.1:3000/departments/rd#research-trends) | <a href="docs/screenshots/rd-detail.png"><img src="docs/screenshots/rd-detail.png" alt="R&amp;D dashboard" width="220"></a> |
+| [Marketing](http://127.0.0.1:3000/departments/marketing) | [Campaign revenue and content interactions per 1,000 impressions](http://127.0.0.1:3000/departments/marketing#marketing-results) | <a href="docs/screenshots/marketing-detail.png"><img src="docs/screenshots/marketing-detail.png" alt="Marketing dashboard" width="220"></a> |
+| [Sales](http://127.0.0.1:3000/departments/sales) | Department revenue and lead response time | <a href="docs/screenshots/sales-detail.png"><img src="docs/screenshots/sales-detail.png" alt="Sales dashboard" width="220"></a> |
+| [Production](http://127.0.0.1:3000/departments/production) | AI Tool Usage with Siemens Opcenter APS and DELMIA MOM as options to evaluate, process analysis, output, and error rates | <a href="docs/screenshots/production-detail.png"><img src="docs/screenshots/production-detail.png" alt="Production dashboard" width="220"></a> |
+| [Logistics](http://127.0.0.1:3000/departments/logistics) | Transport costs, emissions, on-time delivery, inventory forecast accuracy, and order processing time | <a href="docs/screenshots/logistics-detail.png"><img src="docs/screenshots/logistics-detail.png" alt="Logistics dashboard" width="220"></a> |
+| [Purchasing](http://127.0.0.1:3000/departments/purchasing) | Purchasing cost comparison and raw-material price forecast accuracy | <a href="docs/screenshots/purchasing-detail.png"><img src="docs/screenshots/purchasing-detail.png" alt="Purchasing dashboard" width="220"></a> |
+| [HR](http://127.0.0.1:3000/departments/hr) | Application screening time and job posting creation time | <a href="docs/screenshots/hr-detail.png"><img src="docs/screenshots/hr-detail.png" alt="HR dashboard" width="220"></a> |
 
 ### R&D charts
 
 The charts follow the department profile, AI metrics, cost breakdown, and tool usage. Hours Saved / Month shows the trend in the original unit, alongside process comparisons and the AI error rate.
-
-[![R&D detail view with time saved, process analysis, and the AI error rate below the cost and tool breakdowns](docs/screenshots/rd.png)](docs/screenshots/rd.png)
 
 ## Run locally
 
