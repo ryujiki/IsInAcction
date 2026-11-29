@@ -16,50 +16,50 @@ const productionToolOptions = [
   { name: "DELMIA MOM", purpose: "Production and quality management" },
 ] as const;
 
-function Impact({ children }: { children: ReactNode }) {
-  return <div className={styles.impact}><Database size={23} strokeWidth={1.9} aria-hidden="true" />{children}</div>;
-}
-
 function DepartmentProfile({ team, scenario, copy }: DepartmentProps) {
   const { department, report, rows, people, costs, hoursSaved, laborValue } = team;
   const { t } = copy;
   const description = copy.locale === "de" ? report.descriptionDe ?? report.description : report.description;
-  const operations = department.id === "rd" || department.id === "production" || department.id === "logistics";
-  const purchase = department.id === "purchasing" ? getScenarioPurchase(rows) : null;
-  const routeSavings = department.id === "logistics" ? getTransportSavings(rows, scenario.asOf) : null;
-  const laborPeriod = department.id === "hr" ? "per year" : "per month";
+  const perMonth = t("per month");
+  const monthlyAmount = (value: number | null) => value === null ? copy.amount(null) : `${copy.amount(value)} ${perMonth}`;
+  const companyShares = department.id === "rd" || department.id === "production";
+  const staffShare = share(people.employees, scenario.people.employees);
+  const aiCostShare = share(costs.firstYear, scenario.totals.firstYear);
+  let help = "Team size, responsibilities and modeled impact.";
+  if (companyShares && staffShare !== null && aiCostShare !== null) {
+    const staff = t("{team} of {total} employees", {
+      team: copy.number(people.employees), total: copy.number(scenario.people.employees),
+    });
+    const cost = t("The department accounts for {share} of NuTeX first-year AI costs, including 12 months of software costs and one-time investments.", {
+      share: copy.percent(aiCostShare),
+    });
+    help = `${staff}. ${cost}`;
+  }
+  let savings = { label: "Estimated value of saved time", value: laborValue };
+  if (department.id === "logistics") savings = { label: "Estimated route savings", value: getTransportSavings(rows, scenario.asOf) };
+  if (department.id === "purchasing") savings = { label: "Estimated purchasing savings", value: getScenarioPurchase(rows).difference };
+
+  const metrics = companyShares ? [
+    { label: "Share of NuTeX staff", value: copy.percent(staffShare) },
+    { label: "First-year AI costs", value: copy.amount(costs.firstYear) },
+  ] : [
+    { label: "Time Saved", value: hoursSaved === null ? copy.hours(null) : `${copy.hours(hoursSaved)} ${perMonth}` },
+    { label: savings.label, value: monthlyAmount(savings.value) },
+  ];
 
   return (
-    <Card className={styles.profileCard} title="Department Profile" help="Team size, responsibilities and modeled impact." copy={copy}>
+    <Card className={styles.profileCard} title="Department Profile" help={help} copy={copy}>
       {report.departmentHead && <p className={styles.departmentHead}>{t("Department lead")} · <strong>{report.departmentHead}</strong></p>}
       {description && <p className={styles.profileDescription}>{description}</p>}
-      {operations && (
-        <div className={styles.profileShares}>
-          <div>
-            <b>{copy.percent(share(people.employees, scenario.people.employees))}</b>
-            <span><strong>{t("of all NuTeX employees")}</strong><small>{t("{team} of {total} employees", { team: copy.number(people.employees), total: copy.number(scenario.people.employees) })}</small></span>
-          </div>
-          <div>
-            <b>{copy.percent(share(costs.firstYear, scenario.totals.firstYear))}</b>
-            <span><strong>{t("of first-year AI costs")}</strong><small>{t("{team} of {total}", { team: copy.amount(costs.firstYear), total: copy.amount(scenario.totals.firstYear) })}</small></span>
-          </div>
-        </div>
-      )}
-      {routeSavings !== null && (
-        <Impact><p><strong>{t("Estimated route savings")} <b>{copy.amount(routeSavings)} {t("per month")}</b></strong>
-          <span className={styles.impactDetail}>{t("Lower line-haul mileage at the same rate per mile.")}</span></p></Impact>
-      )}
-      {purchase?.difference != null && (
-        <Impact><p><strong>{t("Estimated purchasing savings")} <b>{copy.amount(purchase.difference)} {t("per month")}</b></strong>
-          <span className={styles.impactDetail}>{t("Same order quantities at the prices in each scenario.")}</span></p></Impact>
-      )}
-      {!operations && !purchase && laborValue !== null && (
-        <Impact>
-          <p><strong>{t("Time Saved")}</strong><b>{copy.hours(hoursSaved)} {t("per month")}</b></p>
-          <p><strong>{t("Estimated value of saved time")}</strong>
-            <b>{copy.amount(laborValue * (department.id === "hr" ? 12 : 1))} {t(laborPeriod)}</b></p>
-        </Impact>
-      )}
+      <div className={styles.impact}>
+        <Database size={23} strokeWidth={1.9} aria-hidden="true" />
+        {metrics.map(({ label, value }) => (
+          <p key={label}>
+            <strong>{t(label)}</strong>
+            <b>{value}</b>
+          </p>
+        ))}
+      </div>
     </Card>
   );
 }

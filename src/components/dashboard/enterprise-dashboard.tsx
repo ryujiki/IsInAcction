@@ -2,7 +2,7 @@ import { UsersRound } from "lucide-react";
 import Link from "next/link";
 import { departmentPath, share } from "@/lib/dashboard";
 import type { DashboardCopy } from "@/lib/dashboard-copy";
-import { getShareHeatmapCells, getUsageHeatmapCell } from "@/lib/dashboard-heatmap";
+import { getCostShareHeatmapCells, getHoursSavedHeatmapCell, getUsageHeatmapCell, hoursSavedBands } from "@/lib/dashboard-heatmap";
 import { adoptionKpi } from "@/lib/department-comparison";
 import type { DashboardScenario } from "@/server/dashboard";
 import { Card, CycleBars, CycleLegend, SatisfactionCard, SkillsCard, ToolRanking } from "./dashboard-cards";
@@ -40,12 +40,15 @@ function PerformanceTable({ scenario, copy }: ViewProps) {
   const { t } = copy;
   const target = adoptionKpi.onTarget;
   const watchFrom = target - adoptionKpi.watchGap;
-  const firstYearTotal = copy.amount(totals.firstYear);
+  const annualSoftware = totals.software === null ? null : totals.software * 12;
+  const softwareComparison = totals.firstYear === null
+    ? t("per year")
+    : t("of {total} in first-year AI costs", { total: copy.amount(totals.firstYear) });
   const columns = [
     { title: "Gen AI Usage", subtitle: "% of employees", cells: teams.map(({ people }) => getUsageHeatmapCell(people.usage)) },
-    { title: "Software Cost", subtitle: "% of total", cells: getShareHeatmapCells(teams.map(({ costs }) => share(costs.softwareTotal, totals.software)), "lower") },
-    { title: "Investment in AI", subtitle: "% of total", cells: getShareHeatmapCells(teams.map(({ costs }) => share(costs.investmentTotal, totals.investments)), "lower") },
-    { title: "Hours Saved", subtitle: "% of total", cells: getShareHeatmapCells(teams.map(({ hoursSaved }) => share(hoursSaved, totals.hours)), "higher") },
+    { title: "Software Cost", subtitle: "% of total", cells: getCostShareHeatmapCells(teams.map(({ costs }) => share(costs.softwareTotal, totals.software))) },
+    { title: "Investment in AI", subtitle: "% of total", cells: getCostShareHeatmapCells(teams.map(({ costs }) => share(costs.investmentTotal, totals.investments))) },
+    { title: "Hours Saved", subtitle: "% of total", cells: teams.map(({ hoursSaved }) => getHoursSavedHeatmapCell(share(hoursSaved, totals.hours))) },
   ];
 
   return (
@@ -53,7 +56,7 @@ function PerformanceTable({ scenario, copy }: ViewProps) {
       className={styles.performanceCard}
       title="AI Metrics by Department"
       description="Department figures and company totals"
-      help="Gen AI usage divides active users by headcount. The other columns divide each department's figure by its company total. Percentages are rounded. The color scale for each share column divides the range between the smallest and largest displayed values into three equal bands."
+      help="Gen AI usage divides active users by headcount. The other columns show shares of their respective NuTeX totals. Colors use rounded percentages. The software total covers 12 months of recurring costs. First-year AI costs include that amount and the one-time investments."
       copy={copy}
     >
       <div id="department-metrics" className={styles.tableScroll} role="region" aria-label={t("Department performance table")} tabIndex={0}>
@@ -87,16 +90,10 @@ function PerformanceTable({ scenario, copy }: ViewProps) {
               <th scope="row">{t("NuTeX Total")}</th>
               <td>{copy.percent(people.usage)}</td>
               <td>
-                {copy.amount(totals.software)}<small>{t("per month")}</small>
-                {totals.software !== null && totals.firstYear !== null && (
-                  <small>{t("{amount} of {total} in year 1", { amount: copy.amount(totals.software * 12), total: firstYearTotal })}</small>
-                )}
+                {copy.amount(annualSoftware)}{annualSoftware !== null && <small>{softwareComparison}</small>}
               </td>
               <td>
-                {copy.amount(totals.investments)}
-                <small>{totals.investments !== null && totals.firstYear !== null
-                  ? t("of {total} in year 1", { total: firstYearTotal })
-                  : t("total investment")}</small>
+                {copy.amount(totals.investments)}{totals.investments !== null && <small>{t("invested to date")}</small>}
               </td>
               <td>{copy.hours(totals.hours)}<small>{t("per month")}</small></td>
             </tr>
@@ -112,7 +109,15 @@ function PerformanceTable({ scenario, copy }: ViewProps) {
             <li><span data-tone="attention" aria-hidden="true" />{t("Below {min}", { min: copy.percent(watchFrom) })}</li>
           </ul>
         </div>
-        <p>{t("For the other columns, green marks smaller cost and investment shares and larger shares of hours saved. Yellow marks the middle range.")}</p>
+        <div>
+          <strong>{t("Hours Saved")}</strong>
+          <ul className={styles.toneLegend} aria-label={t("Hours saved thresholds")}>
+            <li><span data-tone="good" aria-hidden="true" />{t("Above {max}", { max: copy.percent(hoursSavedBands.upper) })}</li>
+            <li><span data-tone="medium" aria-hidden="true" />{copy.percent(hoursSavedBands.lower)}–{copy.percent(hoursSavedBands.upper)}</li>
+            <li><span data-tone="attention" aria-hidden="true" />{t("Below {min}", { min: copy.percent(hoursSavedBands.lower) })}</li>
+          </ul>
+        </div>
+        <p>{t("Smaller cost shares are green, and middle shares are yellow.")}</p>
       </div>
     </Card>
   );

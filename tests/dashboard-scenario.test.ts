@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { getObservations, getValue, scenarioReportId } from "@/lib/dashboard";
-import { getShareHeatmapCells, getUsageHeatmapCell } from "@/lib/dashboard-heatmap";
+import { getCostShareHeatmapCells, getHoursSavedHeatmapCell, getUsageHeatmapCell } from "@/lib/dashboard-heatmap";
 import { getDefectSavings, getLogisticsComparisons, getScenarioPurchase, getTransportCosts, getTransportSavings, rateTrend, trendPoints } from "@/lib/dashboard-scenario";
 import { getDashboardReport, getDashboardScenario } from "@/server/dashboard";
 import { openDatabase } from "@/server/db/database";
@@ -107,12 +107,16 @@ test("gives identical displayed Gen AI usage rates the same color", () => {
 test("groups rounded shares by column and preserves ties and missing values", () => {
   const shares = [9.6, 10.4, 18, 31, null];
 
-  expect(getShareHeatmapCells(shares, "lower").map(({ value, tone }) => [value, tone])).toEqual([
+  expect(getCostShareHeatmapCells(shares).map(({ value, tone }) => [value, tone])).toEqual([
     [10, "good"], [10, "good"], [18, "medium"], [31, "attention"], [null, undefined],
   ]);
-  expect(getShareHeatmapCells(shares, "higher").map(({ tone }) => tone))
-    .toEqual(["attention", "attention", "medium", "good", undefined]);
-  expect(getShareHeatmapCells([12.2, 12.3], "higher").map(({ tone }) => tone)).toEqual(["medium", "medium"]);
+  expect(getCostShareHeatmapCells([12.2, 12.3]).map(({ tone }) => tone)).toEqual(["medium", "medium"]);
+});
+
+test("colors rounded hours-saved shares below 5, from 5 to 15, and above 15 percent", () => {
+  expect([null, 4.49, 4.5, 15, 15.49, 15.5].map(getHoursSavedHeatmapCell).map(({ value, tone }) => [value, tone])).toEqual([
+    [null, undefined], [4, "attention"], [5, "medium"], [15, "medium"], [15, "medium"], [16, "good"],
+  ]);
 });
 
 test("ties procurement, logistics and production totals to their underlying inputs", () => {

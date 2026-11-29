@@ -931,41 +931,6 @@
   color: #21395d;
 }
 
-.profileShares {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .62em;
-  margin-top: auto;
-  padding-top: .36em;
-}
-
-.profileShares > div {
-  display: flex;
-  align-items: center;
-  gap: .6em;
-  padding: .55em .66em;
-  border: 1px solid var(--dashboard-border);
-  border-radius: .5rem;
-  background: #f1f5fc;
-  font-size: .86em;
-  line-height: 1.24;
-}
-
-.profileShares b {
-  font-size: clamp(1.15rem, 1.6vw, 2rem);
-  white-space: nowrap;
-}
-
-.profileShares small {
-  display: block;
-  margin-top: .22em;
-  color: var(--dashboard-muted);
-}
-
-.profileShares + .impact {
-  margin-top: .55em;
-}
-
 .impact {
   display: flex;
   align-items: center;
@@ -984,6 +949,9 @@
 
 .impact p {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 .impact p + p {
@@ -1000,14 +968,6 @@
   display: block;
   margin-top: .1em;
   font-size: 1.12em;
-}
-
-.impact p > span {
-  color: #263e62;
-}
-
-.impactDetail {
-  display: block;
 }
 
 .usageCard h2 {
@@ -1584,7 +1544,6 @@
     font-size: .94em;
   }
 
-  .profileShares > div,
   .impact {
     padding-block: .35em;
   }
@@ -1679,6 +1638,10 @@
 
   .pageHeader .navigation {
     margin-block: 0;
+  }
+
+  .performanceTable tbody > tr > * {
+    height: clamp(2.1rem, 4.9dvh, 4.05rem);
   }
 
   .shell[data-detail] .cartesian {
@@ -1794,8 +1757,7 @@
 }
 
 @media (max-width: 25rem) {
-  .costGrid,
-  .profileShares {
+  .costGrid {
     grid-template-columns: minmax(0, 1fr);
   }
 

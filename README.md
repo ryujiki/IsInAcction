@@ -4,17 +4,17 @@ Use the dashboard to see how NuTeX uses generative AI, what it costs, and how it
 
 [Open the local dashboard](http://127.0.0.1:3000/) · [Find a dashboard view](#dashboard-views) · [Run locally](#run-locally) · [Data and calculations](#local-database)
 
-[![NuTeX Home showing 300 employees, the department heatmap, year-one AI costs, satisfaction, skills, tool usage, and process times](docs/screenshots/home-overview.png)](docs/screenshots/home-overview.png)
+[![NuTeX Home showing 300 employees, the department heatmap, annual software costs, AI investment to date, satisfaction, skills, tool usage, and process times](docs/screenshots/home-overview.png)](docs/screenshots/home-overview.png)
 
 ## Dashboard views
 
-Select a department from the list on the left of Home. Use **EN / DE** in the header to switch languages. The information icons explain how to read individual metrics.
+Select a department from the list on the left of Home. Every Department Profile uses the same light-blue strip for its two key figures. Use **EN / DE** in the header to switch languages. The information icons explain how to read individual metrics.
 
 Click any screenshot below to open the full image. The previews show the November 2026 planning scenario in English at a 1440 × 900 desktop viewport. The live links open the local dashboard after [startup](#run-locally).
 
 | Live view | What to look for | Screenshot |
 | --- | --- | --- |
-| [Home](http://127.0.0.1:3000/) | [Department heatmap and first-year AI cost comparison](http://127.0.0.1:3000/#department-metrics), plus AI satisfaction, skills, tool usage, and process times | <a href="docs/screenshots/home-overview.png"><img src="docs/screenshots/home-overview.png" alt="Home dashboard" width="220"></a> |
+| [Home](http://127.0.0.1:3000/) | [Department heatmap with annual software costs and AI investment to date](http://127.0.0.1:3000/#department-metrics), plus AI satisfaction, skills, tool usage, and process times | <a href="docs/screenshots/home-overview.png"><img src="docs/screenshots/home-overview.png" alt="Home dashboard" width="220"></a> |
 | [R&D](http://127.0.0.1:3000/departments/rd) | [Hours Saved / Month, process analysis, and AI error rate](http://127.0.0.1:3000/departments/rd#research-trends) | <a href="docs/screenshots/rd-detail.png"><img src="docs/screenshots/rd-detail.png" alt="R&amp;D dashboard" width="220"></a> |
 | [Marketing](http://127.0.0.1:3000/departments/marketing) | [Campaign revenue and content interactions per 1,000 impressions](http://127.0.0.1:3000/departments/marketing#marketing-results) | <a href="docs/screenshots/marketing-detail.png"><img src="docs/screenshots/marketing-detail.png" alt="Marketing dashboard" width="220"></a> |
 | [Sales](http://127.0.0.1:3000/departments/sales) | Department revenue and lead response time | <a href="docs/screenshots/sales-detail.png"><img src="docs/screenshots/sales-detail.png" alt="Sales dashboard" width="220"></a> |
@@ -70,7 +70,7 @@ The seed imports the [planning scenario](scripts/dashboard-scenario.ts), the [ar
 
 NuTeX has 300 employees in the planning scenario, including 30 in HR. The remaining 270 are allocated in proportion to the department sizes in the Home reference and rounded to whole employees. The dashboard labels the figures as scenario data. The US dollar amounts are planning inputs or values derived from them.
 
-| Department | Staff | Active Gen AI users | AI software per month | One-time AI investment | Hours saved per month |
+| Department | Staff | Active Gen AI users | AI software per month | AI investment to date | Hours saved per month |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | R&D | 36 | 31 | $1,170 | $21,000 | 45 |
 | Marketing | 27 | 19 | $1,180 | $14,000 | 120 |
@@ -82,8 +82,9 @@ NuTeX has 300 employees in the planning scenario, including 30 in HR. The remain
 | **Total** | **300** | **200** | **$7,770** | **$137,100** | **511** |
 
 - Gen AI usage divides 200 active users by 300 staff. Tool usage uses the same headcount denominator per view and permits overlap between tools. Claude has 150 modeled users, allocated at roughly half of each department and rounded to whole people. The company satisfaction score uses all 168 modeled responses. Skill shares use the modeled counts at each skill level.
-- The Home heatmap uses the displayed whole percentages for all seven departments. Gen AI usage follows the dashboard's adoption thresholds. Green starts at 70%, yellow spans 60% through 69%, and red is below 60%. For each of the other columns, the range from the smallest to the largest displayed share is split into three equal bands. Smaller software and investment shares and larger shares of saved hours are green. Yellow marks the middle band. Equal displayed values in the same column receive the same color.
-- Home compares $93,240 in annualized software costs and $137,100 in one-time investments with $230,340 in total first-year AI costs. Monthly software includes paid seats at their monthly equivalent and other incremental software costs. Paid seat assumptions use USD list prices of $20 for ChatGPT Business and $30 for the Microsoft 365 Copilot add-on, based on annual billing. [OpenAI Business Pricing](https://openai.com/business/pricing/) · [Microsoft 365 Copilot Pricing](https://www.microsoft.com/en-us/copilot/solutions/enterprise)
+- Heatmap colors use the displayed whole percentages. Gen AI usage is green at 70% and above, yellow from 60% through 69%, and red below 60%. For Hours Saved, each value is the department’s share of NuTeX’s 511 saved hours per month. Red marks shares below 5%, yellow marks 5% through 15%, and green marks shares above 15%. The two cost columns split their ranges into three equal bands and mark smaller shares green.
+- Home shows $93,240 in annualized software costs, based on $7,770 in recurring monthly costs. First-year AI costs total $230,340 when the one-time investments are included. The investment column shows the cumulative $137,100 invested to date in the scenario.
+- Paid seat assumptions use USD list prices of $20 for ChatGPT Business and $30 for the Microsoft 365 Copilot add-on, based on annual billing. [OpenAI Business Pricing](https://openai.com/business/pricing/) · [Microsoft 365 Copilot Pricing](https://www.microsoft.com/en-us/copilot/solutions/enterprise)
 - The modeled value of freed labor capacity is saved hours multiplied by loaded labor rates of $35–$55 by department. The scenario rates cover assumed employer costs and role mix. US textile wage data provide a base-wage benchmark. [BLS Textile Mills Earnings](https://www.bls.gov/iag/Tgs/iag313.htm)
 - Purchasing applies both sets of unit prices to the same order quantities. The monthly difference is $17,280, from $670,700 to $653,420. The department is at `/departments/purchasing`. The previous link redirects there.
 - Marketing shows monthly campaign revenue from December 2025 to November 2026. The planning series uses the labeled November value of $610,000 and approximate readings for earlier points. The displayed change compares November with December 2025.
