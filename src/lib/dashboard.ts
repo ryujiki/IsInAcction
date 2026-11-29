@@ -12,6 +12,7 @@ export type Department = typeof departmentCatalog[number];
 export type DepartmentId = Department["id"];
 export const departmentPath = (department: Department) => `/departments/${department.slug}`;
 export const scenarioReportId = (id: DepartmentId | "home") => "scenario-" + id;
+export const marketingEngagementReferenceId = "marketing-engagement-reference";
 
 export const percentageMetrics = [
   "usage", "software-share", "investment-share", "hours-share", "software-item-share",
@@ -19,6 +20,7 @@ export const percentageMetrics = [
 ] as const;
 export const countMetrics = [
   "employees", "skill-count", "active-users", "rating-count", "tool-users", "license-seats",
+  "content-interactions",
   "purchase-quantity", "units-produced", "faulty-units", "ai-operations", "ai-errors",
   "deliveries", "on-time-deliveries", "inventory-actual", "inventory-absolute-error",
 ] as const;

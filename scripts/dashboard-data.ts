@@ -1,4 +1,4 @@
-import { departmentCatalog, type DashboardMetric, type MetricTone } from "../src/lib/dashboard";
+import { departmentCatalog, marketingEngagementReferenceId, type DashboardMetric, type MetricTone } from "../src/lib/dashboard";
 import type { Database } from "../src/server/db/database";
 import { dashboardObservations, dashboardReports, departments } from "../src/server/db/schema";
 
@@ -165,6 +165,19 @@ const hr: Reading[] = [
   ...trend("posting-time", [["2025-12", 4.8], ["2026-02", 3.9], ["2026-05", 2.8], ["2026-08", 2], ["2026-11", 1.4, "reported"]]),
 ];
 
+// Earlier points are read from the latest Marketing reference chart. The November badges give 4.4 and a difference of 1.4.
+const monthlyEngagement = [
+  ["2025-12", 3.1, 2.9], ["2026-01", 3.0, 2.8], ["2026-02", 3.3, 3.0],
+  ["2026-03", 3.5, 3.1], ["2026-04", 3.4, 2.9], ["2026-05", 3.7, 3.0],
+  ["2026-06", 3.8, 3.1], ["2026-07", 3.6, 2.9], ["2026-08", 3.9, 2.8],
+  ["2026-09", 4.1, 3.0], ["2026-10", 4.2, 3.1], ["2026-11", 4.4, 3.0],
+] as const;
+
+const marketingEngagement = [
+  ...trend("engagement-rate", monthlyEngagement.map(([period, ai]) => [period, ai, period === "2026-11" ? "reported" : "chart_estimate"]), "AI-assisted content"),
+  ...trend("engagement-rate", monthlyEngagement.map(([period, , other]) => [period, other, period === "2026-11" ? "reported" : "chart_estimate"]), "Other content"),
+];
+
 const reports: { report: typeof dashboardReports.$inferInsert; observations: Reading[] }[] = [
   { report: { id: "home", sourceLabel: "Home screenshot" }, observations: home },
   {
@@ -173,6 +186,10 @@ const reports: { report: typeof dashboardReports.$inferInsert; observations: Rea
       description: "Drives brand awareness, demand and customer engagement through content, campaigns and market analysis, using AI to create content faster, optimize campaigns and improve performance.",
     },
     observations: marketing,
+  },
+  {
+    report: { id: marketingEngagementReferenceId, departmentId: "marketing", sourceLabel: "Marketing engagement chart reference", asOf: "2026-11" },
+    observations: marketingEngagement,
   },
   {
     report: {

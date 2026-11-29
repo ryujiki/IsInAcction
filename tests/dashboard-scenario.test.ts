@@ -25,17 +25,21 @@ test("reconciles usage, survey responses and spending across all seven teams", (
   expect(scenario.asOf).toBe("2026-11");
   expect(scenario.teams).toHaveLength(7);
   expect(scenario.people).toMatchObject({
-    employees: 340,
-    activeUsers: 227,
-    skills: { total: 340 },
-    satisfaction: { responses: 191 },
+    employees: 300,
+    activeUsers: 200,
+    skills: { total: 300 },
+    satisfaction: { responses: 168 },
   });
-  expect(scenario.people.usage).toBeCloseTo(227 / 340 * 100);
-  expect(scenario.people.satisfaction.value).toBeCloseTo(816 / 191);
+  expect(scenario.people.usage).toBeCloseTo(200 / 300 * 100);
+  expect(scenario.people.satisfaction.value).toBeCloseTo(711 / 168);
+  expect(scenario.people.tools.find(({ category }) => category === "Claude")?.rate).toBe(50);
   expect(scenario.totals).toEqual({ software: 7770, investments: 137100, firstYear: 230340, hours: 511, laborValue: 21578 });
   expect(scenario.totals.firstYear).toBe(scenario.totals.software! * 12 + scenario.totals.investments!);
 
   for (const team of scenario.teams) {
+    const claude = team.people.tools.find(({ category }) => category === "Claude");
+    expect(claude?.rate).toBeCloseTo(getValue(team.rows, "tool-users", "Claude")! / team.people.employees! * 100);
+    expect(team.people.tools.filter(({ rate }) => rate !== null && rate > claude!.rate!).length).toBeLessThan(3);
     expect(team.rows.every((row) => row.precision === "modeled" ||
       (team.department.id === "marketing" && row.metric === "campaign-revenue" && row.precision === "chart_estimate"))).toBe(true);
     expect(team.people.skills.total).toBe(team.people.employees);
@@ -59,7 +63,27 @@ test("uses the twelve monthly campaign revenue points for the Marketing trend", 
   expect(points[0]).toMatchObject({ period: "2025-12", value: 535000, precision: "chart_estimate" });
   expect(points.at(-1)).toMatchObject({ period: "2026-11", value: 610000, precision: "modeled" });
   expect(Math.round((points.at(-1)!.value / points[0].value - 1) * 100)).toBe(14);
-  expect(trendPoints(marketing.rows, "engagement-rate")).toHaveLength(10);
+});
+
+test("shows whole marketing interactions from the reference and prefers recorded counts", () => {
+  seedDashboardData(database.db);
+  const reference = getDashboardScenario(database.db)!.marketingInteractions;
+  expect(reference.referenceImpressions).toBe(1000);
+  expect(reference.points).toHaveLength(24);
+  expect(reference.points.filter(({ period }) => period === "2026-11")).toMatchObject([
+    { category: "AI-assisted content", value: 44 },
+    { category: "Other content", value: 30 },
+  ]);
+
+  const reportId = scenarioReportId("marketing");
+  const entry = { reportId, metric: "content-interactions", period: "2026-11", value: 2435 } as const;
+
+  expect(() => database.db.insert(dashboardObservations).values({ ...entry, value: 6.3 }).run()).toThrow();
+  database.db.insert(dashboardObservations).values(entry).run();
+
+  const recorded = getDashboardScenario(database.db)!.marketingInteractions;
+  expect(recorded.referenceImpressions).toBeNull();
+  expect(recorded.points).toMatchObject([{ period: entry.period, value: entry.value }]);
 });
 
 test("gives identical displayed Gen AI usage rates the same color", () => {
@@ -67,12 +91,12 @@ test("gives identical displayed Gen AI usage rates the same color", () => {
   const cells = scenario.teams.map(({ people }) => getUsageHeatmapCell(people.usage));
 
   expect(cells.map(({ value, tone }) => [value, tone])).toEqual([
-    [85, "good"],
-    [71, "good"],
+    [86, "good"],
+    [70, "good"],
     [76, "good"],
     [55, "attention"],
-    [71, "good"],
-    [69, "medium"],
+    [70, "good"],
+    [70, "good"],
     [60, "medium"],
   ]);
   expect([59.49, 59.5, 69.49, 69.5].map((value) => getUsageHeatmapCell(value).tone))

@@ -29,6 +29,13 @@
       "when": 1795854951070,
       "tag": "0003_dashboard_scenario",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1795945684812,
+      "tag": "0004_content_interactions",
+      "breakpoints": true
     }
   ]
 }

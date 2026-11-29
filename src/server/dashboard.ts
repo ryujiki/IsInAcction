@@ -1,6 +1,6 @@
 import { asc, eq, inArray } from "drizzle-orm";
-import { departmentCatalog, getValue, scenarioReportId, sumAvailable } from "@/lib/dashboard";
-import { getLaborValue, summarizeCosts, summarizePeople } from "@/lib/dashboard-scenario";
+import { departmentCatalog, getValue, marketingEngagementReferenceId, scenarioReportId, sumAvailable } from "@/lib/dashboard";
+import { getLaborValue, getMarketingInteractions, summarizeCosts, summarizePeople } from "@/lib/dashboard-scenario";
 import { openDatabase, type Database } from "./db/database";
 import { dashboardObservations, dashboardReports } from "./db/schema";
 
@@ -28,6 +28,9 @@ export function getDashboardScenario(db: Database) {
     if (reports.length !== ids.length || reports.some((report) => report.asOf !== asOf || report.sourceType !== "scenario")) return null;
     const allRows = tx.select().from(dashboardObservations).where(inArray(dashboardObservations.reportId, ids))
       .orderBy(asc(dashboardObservations.sortOrder), asc(dashboardObservations.period), asc(dashboardObservations.category)).all();
+    const marketingReference = tx.select().from(dashboardObservations)
+      .where(eq(dashboardObservations.reportId, marketingEngagementReferenceId))
+      .orderBy(asc(dashboardObservations.period), asc(dashboardObservations.category)).all();
     const teams = departmentCatalog.map((department) => {
       const id = scenarioReportId(department.id);
       const report = reports.find((entry) => entry.id === id)!;
@@ -45,6 +48,10 @@ export function getDashboardScenario(db: Database) {
     return {
       asOf,
       teams,
+      marketingInteractions: getMarketingInteractions(
+        allRows.filter(({ reportId }) => reportId === scenarioReportId("marketing")),
+        marketingReference,
+      ),
       people: summarizePeople(allRows, sumAvailable(teams.map(({ people }) => people.employees)), sumAvailable(teams.map(({ people }) => people.activeUsers))),
       totals: {
         software: sumAvailable(teams.map(({ costs }) => costs.softwareTotal)),

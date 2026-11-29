@@ -122,17 +122,24 @@ export function SkillsCard({ skills, copy, organization = false, className }: {
   );
 }
 
-export function ToolRanking({ tools, className, copy }: { tools: People["tools"]; className?: string; copy: DashboardCopy }) {
+export function ToolRanking({ tools, options = [], className, copy }: {
+  tools: People["tools"];
+  options?: readonly { name: string; purpose: string }[];
+  className?: string;
+  copy: DashboardCopy;
+}) {
   const ranked = tools.filter((tool) => tool.rate !== null).sort((first, second) =>
     (second.rate ?? 0) - (first.rate ?? 0) || first.category.localeCompare(second.category));
   const most = ranked.slice(0, 3);
   const least = ranked.slice(Math.max(most.length, ranked.length - 3)).reverse();
+  const groups = options.length > 0 ? [["Most Used", most]] as const : [["Most Used", most], ["Least Used", least]] as const;
 
   return (
     <Card title="AI Tool Usage" className={className} help="Percentage of employees using each tool. Employees may use more than one tool." copy={copy}>
-      {ranked.length === 0 ? <p className={styles.emptyCard}>{copy.t("No tool usage reported.")}</p> : (
+      {ranked.length === 0 && <p className={styles.emptyCard}>{copy.t("No tool usage reported.")}</p>}
+      {(ranked.length > 0 || options.length > 0) && (
         <div className={styles.ranking}>
-          {([["Most Used", most], ["Least Used", least]] as const).map(([title, group]) => group.length > 0 && (
+          {groups.map(([title, group]) => group.length > 0 && (
             <section key={title} className={styles.rankingGroup}>
               <h3>{copy.t(title)}</h3>
               <ul>
@@ -145,6 +152,19 @@ export function ToolRanking({ tools, className, copy }: { tools: People["tools"]
               </ul>
             </section>
           ))}
+          {options.length > 0 && (
+            <section className={styles.rankingGroup}>
+              <h3>{copy.t("Tools to evaluate")}</h3>
+              <ul>
+                {options.map(({ name, purpose }) => (
+                  <li key={name} className={styles.toolOption}>
+                    <strong>{name}</strong>
+                    <small>{copy.t(purpose)}</small>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
       )}
     </Card>

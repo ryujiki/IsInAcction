@@ -25,6 +25,7 @@
 
 .shell[data-detail] {
   --page-padding: clamp(1rem, 1.72vw, 2.15rem);
+  --card-padding: clamp(.8rem, 1.08vw, 1.4rem);
   --header-height: clamp(3.45rem, 3.6vw, 4.7rem);
   background: linear-gradient(#f5f8fd, #f2f6fc);
 }
@@ -791,6 +792,16 @@
   border-bottom: 0;
 }
 
+.rankingGroup .toolOption {
+  display: grid;
+  gap: .15em;
+}
+
+.toolOption small {
+  color: var(--dashboard-muted);
+  font-size: .88em;
+}
+
 .cycleCard {
   grid-area: cycle;
 }
@@ -865,7 +876,11 @@
 }
 
 .cycleValues > span {
-  color: #6a7f9d;
+  color: var(--dashboard-muted);
+}
+
+.cycleValues > strong {
+  color: #125ebc;
 }
 
 .cycleCallout {
@@ -883,7 +898,6 @@
 .departmentBreakdowns,
 .departmentOutcomes,
 .operatingGrid {
-  --card-padding: clamp(.8rem, 1.08vw, 1.4rem);
   display: grid;
   gap: var(--gap);
 }
@@ -1043,11 +1057,6 @@
   grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
 }
 
-.departmentBreakdowns[data-department="rd"],
-.researchProcesses {
-  align-items: start;
-}
-
 .teamRanking .ranking,
 .costGrid {
   display: grid;
@@ -1151,6 +1160,11 @@
   border-bottom: 0;
 }
 
+.costLedger tfoot th small {
+  display: inline-block;
+  margin-inline-start: .45em;
+}
+
 .transportLedger {
   margin-top: .65rem;
 }
@@ -1163,31 +1177,15 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.productionSide {
-  display: grid;
-  gap: var(--gap);
-}
-
-@media (width > 49rem) {
-  .departmentBreakdowns[data-department="production"] .costCard {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .departmentBreakdowns[data-department="production"] .costGrid {
-    flex: 1;
-    align-items: stretch;
-  }
-
-  .departmentBreakdowns[data-department="production"] .costLedger {
-    height: 100%;
-  }
-}
-
 .processCard .cycleRows li {
   grid-template-columns: minmax(6.25em, .7fr) minmax(1rem, 1fr) max-content;
   min-height: clamp(1.6rem, 1.65vw, 2.2rem);
   font-size: .89em;
+}
+
+.processCard .cycleRows li > strong {
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 .processCard .cycleBars {
@@ -1198,51 +1196,7 @@
   height: clamp(.26rem, .38vw, .49rem);
 }
 
-.savingsCard {
-  background: linear-gradient(120deg, #f1f6ff, #e8f1fc);
-  border-color: #c9dbf4;
-}
-
-.savingsCard h2 {
-  font-size: clamp(1rem, 1.12vw, 1.42rem);
-}
-
-.savingsSummary {
-  display: flex;
-  align-items: center;
-  gap: .52em;
-  margin-top: .55em;
-  color: var(--dashboard-muted);
-  font-size: .9em;
-  line-height: 1.35;
-}
-
-.savingsSummary svg {
-  flex: none;
-  color: var(--dashboard-blue);
-}
-
-.benefitList {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .43em .95em;
-  margin-top: .61em;
-  padding-left: 1em;
-  list-style: disc;
-  font-size: .85em;
-  line-height: 1.35;
-}
-
-.benefitList li::marker {
-  color: var(--dashboard-blue);
-}
-
-.benefitList li span {
-  color: var(--dashboard-muted);
-}
-
 .departmentOutcomes[data-department="marketing"],
-.departmentOutcomes[data-department="rd"],
 .departmentOutcomes[data-department="purchasing"] {
   grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
 }
@@ -1383,13 +1337,41 @@
   gap: .25rem;
 }
 
+.summaryTrend .chartBadges:has(.trendLegend) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
 .summaryTrend .changeBadge {
+  grid-column: 1 / -1;
   margin-top: 0;
   white-space: nowrap;
 }
 
 .summaryTrend .cartesian {
   grid-column: 1 / -1;
+}
+
+.summaryTrend:has(.trendLegend) {
+  container-type: inline-size;
+}
+
+@container (max-width: 30rem) {
+  .summaryTrend:has(.trendLegend) .cardTitle,
+  .summaryTrend:has(.trendLegend) .cardDescription,
+  .summaryTrend .chartBadges:has(.trendLegend) {
+    grid-column: 1 / -1;
+  }
+
+  .summaryTrend .chartBadges:has(.trendLegend) {
+    grid-row: 3;
+    margin-inline-start: 0;
+  }
+
+  .summaryTrend .chartBadges .trendLegend {
+    margin-inline-start: 0;
+    justify-self: start;
+  }
 }
 
 .latestBadge[data-color="green"] {
@@ -1425,11 +1407,6 @@
   grid-template-rows: clamp(7rem, 8.55vw, 11rem) minmax(1.45em, auto);
   margin-top: auto;
   padding-top: clamp(.82rem, 1.18vw, 1.52rem);
-}
-
-.researchProcesses .cartesian {
-  grid-template-rows: clamp(5rem, 5.65vw, 7.25rem) 1.45em;
-  margin-top: .75rem;
 }
 
 .plot,
@@ -1538,6 +1515,177 @@
   font-size: clamp(.78rem, 1.12vw, 1.44rem);
 }
 
+@media (width > 73rem) {
+  .shell,
+  .shell[data-detail] {
+    --gap: clamp(.45rem, .62vw, .75rem);
+    --card-padding: clamp(.55rem, .72vw, .9rem);
+    --card-heading: clamp(.97rem, 1.16vw, 1.45rem);
+    --header-height: clamp(2.65rem, 5.4dvh, 3.6rem);
+  }
+
+  .main,
+  .shell[data-detail] .main {
+    padding-top: var(--gap);
+  }
+
+  .navigation {
+    gap: var(--gap);
+    margin-block: .5rem var(--gap);
+  }
+
+  .navButton,
+  .employeeBadge {
+    min-height: 2rem;
+    padding-block: .25em;
+  }
+
+  .enterpriseGrid {
+    grid-template-rows: minmax(clamp(10rem, 22dvh, 14rem), auto) auto;
+  }
+
+  .departmentsCard {
+    padding-block: .65rem;
+  }
+
+  .departmentTile {
+    min-height: clamp(2.35rem, 5.3dvh, 3.6rem);
+  }
+
+  .departmentList {
+    gap: .35rem;
+    margin-top: .55rem;
+  }
+
+  .performanceTable th,
+  .performanceTable td {
+    height: clamp(2.1rem, 5.35dvh, 4.05rem);
+  }
+
+  .performanceTable thead th,
+  .performanceTable tfoot > tr > * {
+    height: clamp(2.55rem, 6.3dvh, 4.55rem);
+  }
+
+  .cycleCard .cycleRows li {
+    min-height: clamp(1.95rem, 4.65dvh, 3.2rem);
+  }
+
+  .shell[data-detail] .card {
+    padding-block: var(--card-padding);
+  }
+
+  .departmentGrid > * {
+    min-height: 0;
+  }
+
+  .profileDescription {
+    margin-bottom: .25em;
+    font-size: .94em;
+  }
+
+  .profileShares > div,
+  .impact {
+    padding-block: .35em;
+  }
+
+  .satisfactionBody,
+  .usageBody {
+    gap: .32rem;
+  }
+
+  .gauge {
+    width: min(100%, clamp(7.2rem, 10.2vw, 11.5rem));
+  }
+
+  .donut {
+    width: min(100%, clamp(5rem, 6.3vw, 7.4rem));
+  }
+
+  .departmentBreakdowns .costGrid,
+  .teamRanking .ranking,
+  .transportLedger {
+    margin-top: .42rem;
+  }
+
+  .costGrid {
+    gap: var(--gap);
+  }
+
+  .costStructure {
+    font-size: clamp(.71rem, .83vw, 1.08rem);
+    line-height: 1.19;
+  }
+
+  .costLedger th,
+  .costLedger td,
+  .varianceTable th,
+  .varianceTable td {
+    padding-block: .24em;
+  }
+
+  .departmentBreakdowns[data-department="production"] {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, .72fr) minmax(0, .96fr);
+  }
+
+  .logisticsOutcomes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) repeat(2, minmax(0, 1.25fr));
+    gap: var(--gap);
+    margin-top: var(--gap);
+  }
+
+  .logisticsOutcomes > .operatingGrid,
+  .logisticsOutcomes > .departmentOutcomes {
+    display: contents;
+  }
+
+  .shell[data-detail] .cartesian {
+    grid-template-rows: clamp(5rem, 13dvh, 9.5rem) 1.25em;
+    margin-top: .6rem;
+    padding-top: 0;
+  }
+
+  .shell[data-detail] .logisticsOutcomes .cartesian {
+    grid-template-rows: clamp(4.6rem, 10dvh, 8rem) 1.25em;
+    margin-top: auto;
+    padding-top: .9rem;
+  }
+
+  .logisticsOutcomes .revenueBar strong {
+    inset-inline: 50% auto;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  .chartLabels time:first-child:not(:only-child) {
+    transform: none;
+  }
+
+  .chartLabels time:last-child:not(:only-child) {
+    transform: translateX(-100%);
+  }
+}
+
+@media (width > 73rem) and (height <= 52rem) {
+  .pageHeader {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap);
+    margin-bottom: var(--gap);
+  }
+
+  .pageHeader .navigation {
+    margin-block: 0;
+  }
+
+  .shell[data-detail] .cartesian {
+    grid-template-rows: clamp(4.65rem, 11dvh, 7rem) 1.25em;
+  }
+}
+
 @media (max-width: 73rem) {
   .enterpriseGrid {
     grid-template:
@@ -1564,6 +1712,10 @@
     width: min(100%, 8.25rem);
   }
 
+  .departmentBreakdowns[data-department="production"] > .teamRanking {
+    grid-column: 1 / -1;
+  }
+
   .departmentBreakdowns[data-department="rd"],
   .departmentBreakdowns[data-department="production"] {
     grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
@@ -1586,7 +1738,6 @@
   .departmentBreakdowns[data-department="production"],
   .departmentOutcomes,
   .departmentOutcomes[data-department="marketing"],
-  .departmentOutcomes[data-department="rd"],
   .departmentOutcomes[data-department="purchasing"] {
     grid-template-columns: minmax(0, 1fr);
   }

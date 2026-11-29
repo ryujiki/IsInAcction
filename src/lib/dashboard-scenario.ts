@@ -10,6 +10,18 @@ export function trendPoints(rows: readonly Observation[], metric: DashboardMetri
   return getObservations(rows, metric).filter((row) => row.period !== "").sort((first, second) => first.period.localeCompare(second.period));
 }
 
+export function getMarketingInteractions(rows: readonly Observation[], reference: readonly Observation[]) {
+  const counts = trendPoints(rows, "content-interactions");
+  if (counts.length > 0) return { points: counts, referenceImpressions: null };
+
+  const referenceImpressions = 1_000;
+  const points = trendPoints(reference, "engagement-rate").map((point) => ({
+    ...point,
+    value: Math.round(point.value * referenceImpressions / 100),
+  }));
+  return { points, referenceImpressions };
+}
+
 function aggregateCounts(rows: readonly Observation[], metric: DashboardMetric) {
   const counts = new Map<string, number>();
   for (const row of getObservations(rows, metric)) {

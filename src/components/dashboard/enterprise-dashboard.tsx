@@ -40,10 +40,11 @@ function PerformanceTable({ scenario, copy }: ViewProps) {
   const { t } = copy;
   const target = adoptionKpi.onTarget;
   const watchFrom = target - adoptionKpi.watchGap;
+  const firstYearTotal = copy.amount(totals.firstYear);
   const columns = [
     { title: "Gen AI Usage", subtitle: "% of employees", cells: teams.map(({ people }) => getUsageHeatmapCell(people.usage)) },
     { title: "Software Cost", subtitle: "% of total", cells: getShareHeatmapCells(teams.map(({ costs }) => share(costs.softwareTotal, totals.software)), "lower") },
-    { title: "Investment", subtitle: "% of total", cells: getShareHeatmapCells(teams.map(({ costs }) => share(costs.investmentTotal, totals.investments)), "lower") },
+    { title: "Investment in AI", subtitle: "% of total", cells: getShareHeatmapCells(teams.map(({ costs }) => share(costs.investmentTotal, totals.investments)), "lower") },
     { title: "Hours Saved", subtitle: "% of total", cells: getShareHeatmapCells(teams.map(({ hoursSaved }) => share(hoursSaved, totals.hours)), "higher") },
   ];
 
@@ -85,8 +86,18 @@ function PerformanceTable({ scenario, copy }: ViewProps) {
             <tr>
               <th scope="row">{t("NuTeX Total")}</th>
               <td>{copy.percent(people.usage)}</td>
-              <td>{copy.amount(totals.software)}<small>{t("per month")}</small></td>
-              <td>{copy.amount(totals.investments)}<small>{t("total investment")}</small></td>
+              <td>
+                {copy.amount(totals.software)}<small>{t("per month")}</small>
+                {totals.software !== null && totals.firstYear !== null && (
+                  <small>{t("{amount} of {total} in year 1", { amount: copy.amount(totals.software * 12), total: firstYearTotal })}</small>
+                )}
+              </td>
+              <td>
+                {copy.amount(totals.investments)}
+                <small>{totals.investments !== null && totals.firstYear !== null
+                  ? t("of {total} in year 1", { total: firstYearTotal })
+                  : t("total investment")}</small>
+              </td>
               <td>{copy.hours(totals.hours)}<small>{t("per month")}</small></td>
             </tr>
           </tfoot>

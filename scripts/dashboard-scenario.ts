@@ -76,15 +76,17 @@ const transportMonths = [
   [41000, 11400, 4700, 12300, 3900],
 ] as const;
 
+// Keep HR at 30 and allocate the other 270 employees in proportion to the Home reference.
+// Claude's 150 modeled users are allocated at roughly half of each team, in whole people.
 const teams: readonly Team[] = [
   {
-    id: "rd", head: "Dr. Laura Bennett", employees: 40, activeUsers: 34, skills: [14, 16, 8, 2], ratings: [0, 1, 2, 10, 17],
+    id: "rd", head: "Dr. Laura Bennett", employees: 36, activeUsers: 31, skills: [13, 14, 7, 2], ratings: [0, 1, 2, 9, 15],
     description: [
       "Develops textiles, fibers and coatings for apparel, marine and automotive applications. The team handles laboratory tests, material formulation and prototyping.",
       "Entwickelt Textilien, Fasern und Beschichtungen für Bekleidung, Schifffahrt und Fahrzeuge. Das Team übernimmt Laborprüfungen, Materialentwicklung und Prototypenbau.",
     ],
     cycleDays: [16, 10], laborCost: 55, hours: [14, 12, 17, 21, 24, 26, 31, 29, 27, 36, 41, 45],
-    chatgpt: [24, 25], copilot: [13, 14], otherUsers: [["Adobe Firefly", 5], ["Claude", 3], ["Runway", 1], ["Jasper", 0]],
+    chatgpt: [22, 25], copilot: [12, 14], otherUsers: [["Adobe Firefly", 5], ["Claude", 18], ["Runway", 1], ["Jasper", 0]],
     software: [["Adobe Firefly", 90], ["Token / API usage", 108], ["Other approved tools", 52]],
     investments: [["AI workstations", 6000], ["Setup and integration", 4800], ["Lab camera and imaging", 4500], ["Server and storage allocation", 3600], ["Training and peripherals", 2100]],
     facts: [
@@ -94,31 +96,29 @@ const teams: readonly Team[] = [
     ],
   },
   {
-    id: "marketing", head: "Emily Rogers", employees: 38, activeUsers: 27, skills: [13, 16, 5, 4], ratings: [0, 1, 1, 5, 18],
+    id: "marketing", head: "Emily Rogers", employees: 27, activeUsers: 19, skills: [9, 11, 4, 3], ratings: [0, 1, 1, 3, 13],
     description: [
       "Builds brand awareness and generates demand through industry campaigns, product content and market analysis.",
       marketingDescriptionDe,
     ],
-    cycleDays: [8, 5], laborCost: 46, hours: 120, chatgpt: [18, 19], copilot: [9, 10],
-    otherUsers: [["Adobe Firefly", 14], ["Claude", 2], ["Jasper", 1], ["Runway", 1]],
+    cycleDays: [8, 5], laborCost: 46, hours: 120, chatgpt: [13, 19], copilot: [6, 10],
+    otherUsers: [["Adobe Firefly", 10], ["Claude", 14], ["Jasper", 1], ["Runway", 1]],
     software: [["Adobe Firefly", 270], ["Campaign automation add-on", 160], ["Other approved tools", 70]],
     investments: [["Content AI setup", 4200], ["Campaign automation", 3300], ["Analytics integration", 2800], ["Training and rollout", 2100], ["Configuration and testing", 1600]],
     facts: [
       ...entries("campaign-revenue", [["With AI", 315500], ["Without AI", 299800]]),
       ...series("campaign-revenue", [535000, 500000, 510000, 545000, 560000, 575000, 560000, 530000, 505000, 590000, 600000, 610000])
         .map((point): Fact => ({ ...point, precision: point.period === asOf ? "modeled" : "chart_estimate" })),
-      ...series("engagement-rate", [4.9, 5.1, 5.7, 5.9, 6.3], checkpoints, "With AI"),
-      ...series("engagement-rate", [4.6, 4.8, 5, 5.2, 5.4], checkpoints, "Without AI"),
     ],
   },
   {
-    id: "sales", head: "Michael Carter", employees: 45, activeUsers: 34, skills: [20, 16, 4, 5], ratings: [1, 1, 3, 10, 13],
+    id: "sales", head: "Michael Carter", employees: 41, activeUsers: 31, skills: [18, 15, 4, 4], ratings: [1, 1, 3, 9, 12],
     description: [
       "Manages leads, quotations and customer relationships for NuTeX's technical textile products.",
       "Betreut Anfragen, Angebote und Kundenbeziehungen für die technischen Textilien von NuTeX.",
     ],
-    cycleDays: [12, 6], laborCost: 48, hours: 55, chatgpt: [22, 24], copilot: [18, 19],
-    otherUsers: [["Salesforce AI", 10], ["Claude", 2], ["Jasper", 1], ["Runway", 0]],
+    cycleDays: [12, 6], laborCost: 48, hours: 55, chatgpt: [20, 24], copilot: [16, 19],
+    otherUsers: [["Salesforce AI", 9], ["Claude", 21], ["Jasper", 1], ["Runway", 0]],
     software: [["Salesforce AI", 180], ["Sales enablement add-on", 60], ["Other approved tools", 50]],
     investments: [["CRM AI integration", 6400], ["Sales workflow setup", 3800], ["Data and analytics infrastructure", 3000], ["Training and rollout", 2200], ["Configuration and testing", 1400]],
     facts: [
@@ -127,13 +127,13 @@ const teams: readonly Team[] = [
     ],
   },
   {
-    id: "production", head: "Sarah Collins", employees: 110, activeUsers: 60, skills: [56, 24, 6, 24], ratings: [1, 3, 7, 21, 16],
+    id: "production", head: "Sarah Collins", employees: 99, activeUsers: 54, skills: [50, 22, 5, 22], ratings: [1, 3, 6, 19, 14],
     description: [
       "Oversees textile manufacturing, quality inspection, line setup, packaging and production optimization.",
       "Verantwortet Textilfertigung, Qualitätsprüfung, Einrichtung der Linien, Verpackung und Prozessoptimierung.",
     ],
-    cycleDays: [21, 12], laborCost: 35, hours: 140, chatgpt: [15, 16], copilot: [24, 25],
-    otherUsers: [["Production assistant", 28], ["Claude", 2], ["Jasper", 0], ["Runway", 0]],
+    cycleDays: [21, 12], laborCost: 35, hours: 140, chatgpt: [14, 16], copilot: [22, 25],
+    otherUsers: [["Production assistant", 25], ["Claude", 49], ["Jasper", 0], ["Runway", 0]],
     software: [["Computer vision platform", 390], ["Production analytics", 140], ["Token / API usage", 90]],
     investments: [["Vision cameras and sensors", 14400], ["Line systems integration", 13200], ["Edge computers and workstations", 7000], ["Server and data infrastructure", 5400], ["Setup and training", 4000]],
     facts: [
@@ -146,13 +146,13 @@ const teams: readonly Team[] = [
     ],
   },
   {
-    id: "logistics", head: "Daniel Weber", employees: 45, activeUsers: 32, skills: [21, 13, 4, 7], ratings: [0, 1, 2, 9, 14],
+    id: "logistics", head: "Daniel Weber", employees: 40, activeUsers: 28, skills: [19, 11, 4, 6], ratings: [0, 1, 2, 8, 12],
     description: [
       "Coordinates freight, warehousing and distribution to keep shipments reliable and control transport costs.",
       "Koordiniert Transporte, Lagerung und Auslieferung, damit Sendungen zuverlässig ankommen und die Logistikkosten planbar bleiben.",
     ],
-    cycleDays: [12, 7], laborCost: 39, hours: 65, chatgpt: [12, 13], copilot: [11, 12],
-    otherUsers: [["Dispatch assistant", 14], ["Claude", 2], ["Jasper", 0], ["Runway", 0]],
+    cycleDays: [12, 7], laborCost: 39, hours: 65, chatgpt: [11, 13], copilot: [10, 12],
+    otherUsers: [["Dispatch assistant", 12], ["Claude", 20], ["Jasper", 0], ["Runway", 0]],
     software: [["Routing and dispatch add-on", 145], ["Warehouse analytics", 65], ["Token / API usage", 50]],
     investments: [["Routing and dispatch integration", 6400], ["Warehouse system connector", 3800], ["Data and testing", 2800], ["Training and rollout", 2400], ["Handheld devices", 1800]],
     facts: [
@@ -176,13 +176,13 @@ const teams: readonly Team[] = [
     ],
   },
   {
-    id: "purchasing", head: "James Mitchell", employees: 32, activeUsers: 22, skills: [14, 12, 3, 3], ratings: [0, 1, 2, 7, 8],
+    id: "purchasing", head: "James Mitchell", employees: 27, activeUsers: 19, skills: [12, 10, 3, 2], ratings: [0, 1, 2, 6, 6],
     description: [
       "Manages supplier sourcing, price comparisons and purchasing plans for raw materials and indirect supplies.",
       "Verantwortet Lieferantenauswahl, Preisvergleiche und die Beschaffungsplanung für Rohstoffe und Betriebsbedarf.",
     ],
-    cycleDays: [10, 6], laborCost: 44, hours: 40, chatgpt: [13, 14], copilot: [10, 11],
-    otherUsers: [["SAP Joule", 9], ["Claude", 2], ["Jasper", 1], ["Runway", 0]],
+    cycleDays: [10, 6], laborCost: 44, hours: 40, chatgpt: [11, 14], copilot: [8, 11],
+    otherUsers: [["SAP Joule", 8], ["Claude", 13], ["Jasper", 1], ["Runway", 0]],
     software: [["SAP Joule", 95], ["Spend analysis add-on", 60], ["Token / API usage", 45]],
     investments: [["Supplier data integration", 4000], ["Purchasing workflow setup", 3100], ["Analytics integration", 2600], ["Training and rollout", 1900], ["Configuration and testing", 1400]],
     facts: [
@@ -199,7 +199,7 @@ const teams: readonly Team[] = [
       "Betreut Recruiting, Personalverwaltung, Einarbeitung und interne Schulungen. KI unterstützt bei Textentwürfen und Verwaltungsaufgaben.",
     ],
     cycleDays: [14, 10], laborCost: 38, hours: 46, chatgpt: [10, 11], copilot: [7, 8],
-    otherUsers: [["ATS AI assistant", 8], ["Claude", 1], ["Jasper", 1], ["Runway", 0]],
+    otherUsers: [["ATS AI assistant", 8], ["Claude", 15], ["Jasper", 1], ["Runway", 0]],
     software: [["ATS AI assistant", 125], ["Job posting add-on", 60], ["Other approved tools", 55]],
     investments: [["ATS integration", 4200], ["HR workflow setup", 2500], ["Data and testing", 1800], ["Training and rollout", 1600], ["Configuration and testing", 1000]],
     facts: [

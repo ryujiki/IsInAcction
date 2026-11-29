@@ -1,0 +1,559 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "457b6645-822b-4385-aada-e1cc939cdc34",
+  "prevId": "aa9ce54f-84ca-4bc0-9163-3070e4529253",
+  "tables": {
+    "dashboard_observations": {
+      "name": "dashboard_observations",
+      "columns": {
+        "report_id": {
+          "name": "report_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "metric": {
+          "name": "metric",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "category": {
+          "name": "category",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "period": {
+          "name": "period",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "value": {
+          "name": "value",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "precision": {
+          "name": "precision",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'reported'"
+        },
+        "tone": {
+          "name": "tone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "dashboard_observations_report_id_dashboard_reports_id_fk": {
+          "name": "dashboard_observations_report_id_dashboard_reports_id_fk",
+          "tableFrom": "dashboard_observations",
+          "tableTo": "dashboard_reports",
+          "columnsFrom": [
+            "report_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "dashboard_observations_report_id_metric_category_period_pk": {
+          "columns": [
+            "report_id",
+            "metric",
+            "category",
+            "period"
+          ],
+          "name": "dashboard_observations_report_id_metric_category_period_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "dashboard_observations_metric": {
+          "name": "dashboard_observations_metric",
+          "value": "\"dashboard_observations\".\"metric\" in ('usage', 'software-share', 'investment-share', 'hours-share', 'software-item-share', 'investment-item-share', 'tool-usage', 'engagement-rate', 'forecast-accuracy', 'operating-target-rate', 'employees', 'skill-count', 'active-users', 'rating-count', 'tool-users', 'license-seats', 'content-interactions', 'purchase-quantity', 'units-produced', 'faulty-units', 'ai-operations', 'ai-errors', 'deliveries', 'on-time-deliveries', 'inventory-actual', 'inventory-absolute-error', 'satisfaction', 'software-cost', 'investment-cost', 'hours-saved', 'cycle-before', 'cycle-with', 'savings-total', 'savings-monthly', 'savings-yearly', 'sales-revenue', 'lead-response-time', 'campaign-revenue', 'purchase-price-with', 'purchase-price-without', 'screening-time', 'posting-time', 'hourly-labor-cost', 'license-price', 'software-amount', 'investment-amount', 'purchase-unit-with', 'purchase-unit-without', 'process-before-hours', 'process-with-hours', 'process-before-days', 'process-with-days', 'unit-defect-cost', 'order-processing-hours', 'transport-miles', 'transport-mile-price', 'transport-amount', 'transport-mile-target', 'unoptimized-miles', 'linehaul-emission-factor')"
+        },
+        "dashboard_observations_value": {
+          "name": "dashboard_observations_value",
+          "value": "typeof(\"dashboard_observations\".\"value\") in ('integer', 'real')"
+        },
+        "dashboard_observations_percentage": {
+          "name": "dashboard_observations_percentage",
+          "value": "\"dashboard_observations\".\"metric\" not in ('usage', 'software-share', 'investment-share', 'hours-share', 'software-item-share', 'investment-item-share', 'tool-usage', 'engagement-rate', 'forecast-accuracy', 'operating-target-rate') or \"dashboard_observations\".\"value\" between 0 and 100"
+        },
+        "dashboard_observations_count": {
+          "name": "dashboard_observations_count",
+          "value": "\"dashboard_observations\".\"metric\" not in ('employees', 'skill-count', 'active-users', 'rating-count', 'tool-users', 'license-seats', 'content-interactions', 'purchase-quantity', 'units-produced', 'faulty-units', 'ai-operations', 'ai-errors', 'deliveries', 'on-time-deliveries', 'inventory-actual', 'inventory-absolute-error') or (\"dashboard_observations\".\"value\" >= 0 and \"dashboard_observations\".\"value\" = cast(\"dashboard_observations\".\"value\" as integer))"
+        },
+        "dashboard_observations_satisfaction": {
+          "name": "dashboard_observations_satisfaction",
+          "value": "\"dashboard_observations\".\"metric\" <> 'satisfaction' or \"dashboard_observations\".\"value\" between 0 and 5"
+        },
+        "dashboard_observations_period": {
+          "name": "dashboard_observations_period",
+          "value": "\"dashboard_observations\".\"period\" = '' or strftime('%Y-%m', \"dashboard_observations\".\"period\" || '-01') is \"dashboard_observations\".\"period\""
+        },
+        "dashboard_observations_precision": {
+          "name": "dashboard_observations_precision",
+          "value": "\"dashboard_observations\".\"precision\" in ('reported', 'chart_estimate', 'modeled')"
+        },
+        "dashboard_observations_tone": {
+          "name": "dashboard_observations_tone",
+          "value": "\"dashboard_observations\".\"tone\" in ('good', 'medium', 'attention')"
+        }
+      }
+    },
+    "dashboard_reports": {
+      "name": "dashboard_reports",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "department_id": {
+          "name": "department_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "source_label": {
+          "name": "source_label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "source_type": {
+          "name": "source_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'reference'"
+        },
+        "as_of": {
+          "name": "as_of",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "department_head": {
+          "name": "department_head",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "description_de": {
+          "name": "description_de",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "impact_note": {
+          "name": "impact_note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "dashboard_reports_department_id_departments_id_fk": {
+          "name": "dashboard_reports_department_id_departments_id_fk",
+          "tableFrom": "dashboard_reports",
+          "tableTo": "departments",
+          "columnsFrom": [
+            "department_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "departments": {
+      "name": "departments",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "is_simulated": {
+          "name": "is_simulated",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "kpi_definitions": {
+      "name": "kpi_definitions",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "area": {
+          "name": "area",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "unit": {
+          "name": "unit",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "calculation": {
+          "name": "calculation",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "kpi_targets": {
+      "name": "kpi_targets",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kpi_id": {
+          "name": "kpi_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "department_id": {
+          "name": "department_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "effective_from": {
+          "name": "effective_from",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "value": {
+          "name": "value",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "is_simulated": {
+          "name": "is_simulated",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        }
+      },
+      "indexes": {
+        "kpi_targets_org_unique": {
+          "name": "kpi_targets_org_unique",
+          "columns": [
+            "kpi_id",
+            "effective_from"
+          ],
+          "isUnique": true,
+          "where": "\"kpi_targets\".\"department_id\" is null"
+        },
+        "kpi_targets_department_unique": {
+          "name": "kpi_targets_department_unique",
+          "columns": [
+            "department_id",
+            "kpi_id",
+            "effective_from"
+          ],
+          "isUnique": true,
+          "where": "\"kpi_targets\".\"department_id\" is not null"
+        }
+      },
+      "foreignKeys": {
+        "kpi_targets_kpi_id_kpi_definitions_id_fk": {
+          "name": "kpi_targets_kpi_id_kpi_definitions_id_fk",
+          "tableFrom": "kpi_targets",
+          "tableTo": "kpi_definitions",
+          "columnsFrom": [
+            "kpi_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "kpi_targets_department_id_departments_id_fk": {
+          "name": "kpi_targets_department_id_departments_id_fk",
+          "tableFrom": "kpi_targets",
+          "tableTo": "departments",
+          "columnsFrom": [
+            "department_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "kpi_targets_date": {
+          "name": "kpi_targets_date",
+          "value": "date(\"kpi_targets\".\"effective_from\", '+0 days') is \"kpi_targets\".\"effective_from\""
+        }
+      }
+    },
+    "readiness_assessments": {
+      "name": "readiness_assessments",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kpi_id": {
+          "name": "kpi_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "department_id": {
+          "name": "department_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "assessed_on": {
+          "name": "assessed_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "value": {
+          "name": "value",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "source_type": {
+          "name": "source_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'operational'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        }
+      },
+      "indexes": {
+        "readiness_assessments_org_unique": {
+          "name": "readiness_assessments_org_unique",
+          "columns": [
+            "assessed_on",
+            "kpi_id"
+          ],
+          "isUnique": true,
+          "where": "\"readiness_assessments\".\"department_id\" is null"
+        },
+        "readiness_assessments_department_unique": {
+          "name": "readiness_assessments_department_unique",
+          "columns": [
+            "department_id",
+            "assessed_on",
+            "kpi_id"
+          ],
+          "isUnique": true,
+          "where": "\"readiness_assessments\".\"department_id\" is not null"
+        }
+      },
+      "foreignKeys": {
+        "readiness_assessments_kpi_id_kpi_definitions_id_fk": {
+          "name": "readiness_assessments_kpi_id_kpi_definitions_id_fk",
+          "tableFrom": "readiness_assessments",
+          "tableTo": "kpi_definitions",
+          "columnsFrom": [
+            "kpi_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "readiness_assessments_department_id_departments_id_fk": {
+          "name": "readiness_assessments_department_id_departments_id_fk",
+          "tableFrom": "readiness_assessments",
+          "tableTo": "departments",
+          "columnsFrom": [
+            "department_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "readiness_assessments_percentage": {
+          "name": "readiness_assessments_percentage",
+          "value": "\"readiness_assessments\".\"value\" between 0 and 100"
+        },
+        "readiness_assessments_date": {
+          "name": "readiness_assessments_date",
+          "value": "date(\"readiness_assessments\".\"assessed_on\", '+0 days') is \"readiness_assessments\".\"assessed_on\""
+        },
+        "readiness_assessments_source_type": {
+          "name": "readiness_assessments_source_type",
+          "value": "\"readiness_assessments\".\"source_type\" in ('simulated', 'operational')"
+        }
+      }
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

@@ -100,30 +100,26 @@ export function DashboardShell({ title, description, department, employees, asOf
         </div>
       </header>
       <main className={styles.main}>
-        <header className={styles.pageHeading}>
-          <h1>{title}</h1>
-          <p>{description}</p>
-        </header>
-        <nav className={styles.navigation} aria-label={copy.t("Dashboard navigation")}>
-          <Link className={styles.navButton} href="/" aria-current={department ? undefined : "page"}>
-            <House size={18} strokeWidth={1.9} aria-hidden="true" />
-            {copy.t("Home")}
-          </Link>
-          {department && <DepartmentNav key={department.id} department={department} copy={copy} />}
-          {employees != null && (
-            <span className={styles.employeeBadge}>
-              <UsersRound size={19} strokeWidth={1.85} aria-hidden="true" />
-              {copy.t("{count} employees", { count: copy.number(employees) })}
-            </span>
-          )}
-          {department?.id === "rd" && asOf && (
-            <a className={styles.navButton} href="#research-trends">
-              <ChartNoAxesColumn size={18} strokeWidth={1.9} aria-hidden="true" />
-              {copy.t("Charts")}
-            </a>
-          )}
-          {asOf && <span className={styles.scenarioLabel}>{copy.t("Scenario data")} · <time dateTime={asOf}>{copy.month(asOf)}</time></span>}
-        </nav>
+        <div className={styles.pageHeader}>
+          <header className={styles.pageHeading}>
+            <h1>{title}</h1>
+            <p>{description}</p>
+          </header>
+          <nav className={styles.navigation} aria-label={copy.t("Dashboard navigation")}>
+            <Link className={styles.navButton} href="/" aria-current={department ? undefined : "page"}>
+              <House size={18} strokeWidth={1.9} aria-hidden="true" />
+              {copy.t("Home")}
+            </Link>
+            {department && <DepartmentNav key={department.id} department={department} copy={copy} />}
+            {employees != null && (
+              <span className={styles.employeeBadge}>
+                <UsersRound size={19} strokeWidth={1.85} aria-hidden="true" />
+                {copy.t("{count} employees", { count: copy.number(employees) })}
+              </span>
+            )}
+            {asOf && <span className={styles.scenarioLabel}>{copy.t("Scenario data")} · <time dateTime={asOf}>{copy.month(asOf)}</time></span>}
+          </nav>
+        </div>
         {children}
       </main>
     </div>

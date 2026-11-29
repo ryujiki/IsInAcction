@@ -6,10 +6,15 @@ import { getScenarioPurchase, getTransportCosts, getTransportSavings, trendPoint
 import type { DashboardScenario, ScenarioTeam } from "@/server/dashboard";
 import { Card, SatisfactionCard, SkillsCard, ToolRanking } from "./dashboard-cards";
 import { TrendCard } from "./dashboard-charts";
-import { LogisticsOutcomes, ProcessAnalysis, ProductionOutcomes, ProductionSavings, ResearchOutcomes } from "./operating-outcomes";
+import { LogisticsOutcomes, ProcessAnalysis, ProductionOutcomes, ResearchOutcomes } from "./operating-outcomes";
 import styles from "./dashboard.module.css";
 
 type DepartmentProps = { team: ScenarioTeam; scenario: DashboardScenario; copy: DashboardCopy };
+
+const productionToolOptions = [
+  { name: "Siemens Opcenter APS", purpose: "Production planning and scheduling" },
+  { name: "DELMIA MOM", purpose: "Production and quality management" },
+] as const;
 
 function Impact({ children }: { children: ReactNode }) {
   return <div className={styles.impact}><Database size={23} strokeWidth={1.9} aria-hidden="true" />{children}</div>;
@@ -111,14 +116,14 @@ function CostLedger({ copy, title, columnTitle = "Amount", items, total, totalTi
         </tbody>
         <tfoot>
           <tr>
-            <th scope="row">{t(totalTitle)}</th>
+            <th scope="row" colSpan={amountFirst ? 1 : 2}>
+              {t(totalTitle)}
+              {!amountFirst && companyShare !== null && <small>{t("{share} of company total", { share: copy.percent(companyShare) })}</small>}
+            </th>
             {amountFirst ? (
               <><td>{copy.amount(total)}{monthly && total !== null && <small>{t("per month")}</small>}</td><td>{shareLabel(total)}</td></>
             ) : (
-              <>
-                <td>{companyShare !== null && <small>{t("{share} of company total", { share: copy.percent(companyShare) })}</small>}</td>
-                <td>{copy.amount(total)}{monthly && total !== null && <small>{t("per month")}</small>}</td>
-              </>
+              <td>{copy.amount(total)}{monthly && total !== null && <small>{t("per month")}</small>}</td>
             )}
           </tr>
         </tfoot>
@@ -183,6 +188,23 @@ function PurchasingCostComparison({ team, copy }: Pick<DepartmentProps, "team" |
   );
 }
 
+function ContentInteractions({ interactions, copy }: { interactions: DashboardScenario["marketingInteractions"]; copy: DashboardCopy }) {
+  const { points, referenceImpressions } = interactions;
+  const step = referenceImpressions === null ? Math.max(1, Math.ceil(Math.max(0, ...points.map(({ value }) => value)) / 5)) : 10;
+  const description = referenceImpressions === null
+    ? "Number of clicks, likes, shares and replies."
+    : copy.t("Interactions per {impressions} impressions (clicks, likes, shares, replies).", { impressions: copy.number(referenceImpressions) });
+
+  return (
+    <TrendCard copy={copy} points={points} title="Content Interactions"
+      description={description}
+      help={referenceImpressions === null ? undefined : "The comparison converts the reference chart to whole interactions on a fixed number of impressions. Earlier values are approximate chart readings."}
+      emptyMessage="Monthly interaction counts are unavailable."
+      range={[0, step * 5, step]} format={copy.number} wideAxis={referenceImpressions === null}
+      area latestBadge="blue" change="comparison" changeInHeader />
+  );
+}
+
 function DepartmentOutcomes({ team, scenario, copy }: DepartmentProps) {
   const { department, rows } = team;
   switch (department.id) {
@@ -201,8 +223,7 @@ function DepartmentOutcomes({ team, scenario, copy }: DepartmentProps) {
             range={[400000, 700000, 100000]} format={copy.amount}
             axisFormat={(value) => copy.compactAmount(value).replace(/K$/, "k")}
             area latestBadge="blue" change="percent" changeInHeader wideAxis={copy.locale === "de"} />
-          <TrendCard copy={copy} points={trendPoints(rows, "engagement-rate")} title="Content Engagement Rate" description="Content interactions over time."
-            range={[0, 8, 1]} format={copy.precisePercent} />
+          <ContentInteractions interactions={scenario.marketingInteractions} copy={copy} />
         </div>
       );
     case "sales":
@@ -247,10 +268,10 @@ export function DepartmentDashboard({ team, scenario, copy }: DepartmentProps) {
       <div className={styles.departmentBreakdowns} data-department={department.id}>
         <CostStructure team={team} scenario={scenario} copy={copy} />
         {department.id === "production" ? (
-          <div className={styles.productionSide}>
+          <>
             <ProcessAnalysis team={team} copy={copy} unit="hours" />
-            <ProductionSavings team={team} asOf={scenario.asOf} copy={copy} />
-          </div>
+            <ToolRanking tools={people.tools} options={productionToolOptions} className={styles.teamRanking} copy={copy} />
+          </>
         ) : department.id === "logistics" ? (
           <TransportCosts team={team} scenario={scenario} copy={copy} />
         ) : <ToolRanking tools={people.tools} className={styles.teamRanking} copy={copy} />}

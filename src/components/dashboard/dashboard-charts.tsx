@@ -40,7 +40,7 @@ function GridLines({ ticks }: { ticks: readonly number[] }) {
 }
 
 export function TrendCard({
-  copy, points, title, description, help, range, format, axisFormat = format, area = false,
+  copy, points, title, description, help, emptyMessage = "No trend reported.", range, format, axisFormat = format, area = false,
   latestBadge, change, changeInHeader = false, shareOfCompany, wideAxis = false,
 }: {
   copy: DashboardCopy;
@@ -48,12 +48,13 @@ export function TrendCard({
   title: string;
   description?: string;
   help?: string;
+  emptyMessage?: string;
   range: AxisRange;
   format: Format;
   axisFormat?: Format;
   area?: boolean;
   latestBadge?: "blue" | "green";
-  change?: "points" | "percent";
+  change?: "points" | "percent" | "comparison";
   changeInHeader?: boolean;
   shareOfCompany?: number | null;
   wideAxis?: boolean;
@@ -78,16 +79,21 @@ export function TrendCard({
   }));
   const first = series[0]?.points[0];
   const latest = series[0]?.points.at(-1);
-  const delta = first && latest && change && (change === "points" || first.value !== 0)
-    ? change === "points" ? latest.value - first.value : (latest.value - first.value) / first.value * 100
+  const comparison = change === "comparison" && latest
+    ? series[1]?.points.find(({ period }) => period === latest.period)
+    : undefined;
+  const baseline = change === "comparison" ? comparison : first;
+  const delta = baseline && latest && change && (change !== "percent" || baseline.value !== 0)
+    ? change === "percent" ? (latest.value - baseline.value) / baseline.value * 100 : latest.value - baseline.value
     : null;
-  const changeBadge = first && delta !== null ? (
+  const formatChange = change === "points" ? (value: number) => copy.t("{change} pp", { change: copy.number(value) })
+    : change === "comparison" ? format : copy.percent;
+  const signedChange = delta === null ? null : (delta >= 0 ? "+" : "−") + formatChange(Math.abs(delta));
+  const changeBadge = baseline && delta !== null && signedChange !== null ? (
     <p className={styles.changeBadge} data-favorable={change === "points" ? delta <= 0 : delta >= 0}>
-      {copy.t("{change} since {month}", {
-        month: copy.month(first.period),
-        change: (delta >= 0 ? "+" : "−") + (change === "points"
-          ? copy.t("{change} pp", { change: copy.number(Math.abs(delta)) }) : copy.percent(Math.abs(delta))),
-      })}
+      {comparison
+        ? copy.t("{change} vs. {category}", { change: signedChange, category: copy.t(comparison.category) })
+        : copy.t("{change} since {month}", { change: signedChange, month: copy.month(baseline.period) })}
     </p>
   ) : null;
   const summarizeInHeader = changeInHeader && !!latestBadge && !!latest && !!changeBadge;
@@ -108,6 +114,7 @@ export function TrendCard({
       copy={copy}
       headerAside={latestBadge && latest ? (
         <div className={styles.chartBadges}>
+          {legend}
           {shareOfCompany != null && <small>{copy.t("{share} of company total", { share: copy.percent(shareOfCompany) })}</small>}
           <span className={styles.latestBadge} data-color={latestBadge} aria-label={copy.t("Latest value") + " · " + latest.label}>
             {(summarizeInHeader ? axisFormat : format)(latest.value)}
@@ -117,7 +124,7 @@ export function TrendCard({
       ) : legend}
     >
       {!summarizeInHeader && changeBadge}
-      {entries.length === 0 ? <p className={styles.emptyCard}>{copy.t("No trend reported.")}</p> : (
+      {entries.length === 0 ? <p className={styles.emptyCard}>{copy.t(emptyMessage)}</p> : (
         <figure className={styles.cartesian} data-wide-axis={wideAxis || undefined} role="img" aria-label={summary}>
           <Axis ticks={axis.ticks} format={axisFormat} />
           <div className={styles.plot} aria-hidden="true">
@@ -135,7 +142,7 @@ export function TrendCard({
                 const line = points.map((point) => point.x + "," + point.y).join(" ");
                 return (
                   <g key={name} className={styles.trendLine} data-comparison={index > 0 || undefined}>
-                    {area && <polygon points={points[0].x + ",100 " + line + " " + points.at(-1)?.x + ",100"} fill={"url(#" + fillId + ")"} />}
+                    {area && index === 0 && <polygon points={points[0].x + ",100 " + line + " " + points.at(-1)?.x + ",100"} fill={"url(#" + fillId + ")"} />}
                     <polyline points={line} vectorEffect="non-scaling-stroke" />
                   </g>
                 );
@@ -165,7 +172,7 @@ export function TrendCard({
 export function BarComparisonCard({ copy, title, description, help, rows, range, format, milestones = false, wideAxis = false }: {
   copy: DashboardCopy;
   title: string;
-  description: string;
+  description?: string;
   help?: string;
   rows: readonly { category: string; value: number | null }[];
   range: AxisRange;

@@ -10,24 +10,24 @@ Use the dashboard to see how NuTeX uses generative AI, what it costs, and how it
 
 Select a department from the list on the left of Home. Use **EN / DE** in the header to switch languages. The information icons explain how to read individual metrics.
 
-The live links open the local server after [startup](#run-locally). The **Screenshot** column opens a full-page image of each view directly on GitHub. The images show the November 2026 planning scenario.
+The live links open the local server after [startup](#run-locally). The **Screenshot** column opens each view at 1366 × 768. The images show the November 2026 planning scenario.
 
 | Live view | What to look for | Screenshot |
 | --- | --- | --- |
 | [Home](http://127.0.0.1:3000/) | [Department heatmap](http://127.0.0.1:3000/#department-metrics), company totals, satisfaction, skills, tool usage, and process times | [Home preview](docs/screenshots/home.png) |
-| [R&D](http://127.0.0.1:3000/departments/rd) | [Hours saved and their estimated value](http://127.0.0.1:3000/departments/rd#research-trends), research process times, and the AI error rate | [R&D preview](docs/screenshots/rd.png) |
-| [Marketing](http://127.0.0.1:3000/departments/marketing) | [Monthly campaign revenue and content engagement](http://127.0.0.1:3000/departments/marketing#marketing-results) | [Marketing preview](docs/screenshots/marketing.png) |
+| [R&D](http://127.0.0.1:3000/departments/rd) | [Hours saved, research process times, and the AI error rate](http://127.0.0.1:3000/departments/rd#research-trends) | [R&D preview](docs/screenshots/rd.png) |
+| [Marketing](http://127.0.0.1:3000/departments/marketing) | [Monthly campaign revenue and content interactions](http://127.0.0.1:3000/departments/marketing#marketing-results) | [Marketing preview](docs/screenshots/marketing.png) |
 | [Sales](http://127.0.0.1:3000/departments/sales) | Revenue from the team's accounts and time to first respond to customer inquiries | [Sales preview](docs/screenshots/sales.png) |
-| [Production](http://127.0.0.1:3000/departments/production) | Production volume, defect rates, AI errors, process times, and estimated savings | [Production preview](docs/screenshots/production.png) |
+| [Production](http://127.0.0.1:3000/departments/production) | Production volume, defect rates, AI errors, process times, and tool usage | [Production preview](docs/screenshots/production.png) |
 | [Logistics](http://127.0.0.1:3000/departments/logistics) | Transport costs, emissions, on-time delivery, inventory forecasts, and order processing time | [Logistics preview](docs/screenshots/logistics.png) |
 | [Purchasing](http://127.0.0.1:3000/departments/purchasing) | Cost comparison for the same order quantities and raw-material price forecast accuracy | [Purchasing preview](docs/screenshots/purchasing.png) |
 | [HR](http://127.0.0.1:3000/departments/hr) | Time to screen applications and create job advertisements | [HR preview](docs/screenshots/hr.png) |
 
 ### R&D charts
 
-The charts follow the department profile, AI metrics, cost breakdown, and tool usage. Use **Charts** at the top to jump to the monthly hours saved and their estimated value. The process comparisons and AI error rate appear below those charts.
+The charts follow the department profile, AI metrics, cost breakdown, and tool usage. Hours Saved / Month shows the trend in the original unit, alongside process comparisons and the AI error rate.
 
-[![R&D detail view with time saved and its value side by side, followed by process analysis and the AI error rate](docs/screenshots/rd.png)](docs/screenshots/rd.png)
+[![R&D detail view with time saved, process analysis, and the AI error rate below the cost and tool breakdowns](docs/screenshots/rd.png)](docs/screenshots/rd.png)
 
 ## Run locally
 
@@ -70,26 +70,28 @@ The seed imports the [planning scenario](scripts/dashboard-scenario.ts), the [ar
 
 ### NuTeX planning scenario
 
-NuTeX is modeled as a mid-sized technical textile manufacturer. The seven detailed department headcounts sum to 340, including HR. The dashboard labels the figures as scenario data. The US dollar amounts are planning inputs or values derived from them. The supplied images provided the layout and department context.
+NuTeX has 300 employees in the planning scenario, including 30 in HR. The remaining 270 are allocated in proportion to the department sizes in the Home reference and rounded to whole employees. The dashboard labels the figures as scenario data. The US dollar amounts are planning inputs or values derived from them.
 
 | Department | Staff | Active Gen AI users | AI software per month | One-time AI investment | Hours saved per month |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R&D | 40 | 34 | $1,170 | $21,000 | 45 |
-| Marketing | 38 | 27 | $1,180 | $14,000 | 120 |
-| Sales | 45 | 34 | $1,340 | $16,800 | 55 |
-| Production | 110 | 60 | $1,690 | $44,000 | 140 |
-| Logistics | 45 | 32 | $880 | $17,200 | 65 |
-| Purchasing | 32 | 22 | $810 | $13,000 | 40 |
+| R&D | 36 | 31 | $1,170 | $21,000 | 45 |
+| Marketing | 27 | 19 | $1,180 | $14,000 | 120 |
+| Sales | 41 | 31 | $1,340 | $16,800 | 55 |
+| Production | 99 | 54 | $1,690 | $44,000 | 140 |
+| Logistics | 40 | 28 | $880 | $17,200 | 65 |
+| Purchasing | 27 | 19 | $810 | $13,000 | 40 |
 | HR | 30 | 18 | $700 | $11,100 | 46 |
-| **Total** | **340** | **227** | **$7,770** | **$137,100** | **511** |
+| **Total** | **300** | **200** | **$7,770** | **$137,100** | **511** |
 
-- Gen AI usage divides 227 active users by 340 staff. Tool usage uses the same headcount denominator per view and permits overlap between tools. The company satisfaction score uses all 191 modeled responses, weighted by response count. Skill shares use the modeled counts at each skill level.
+- Gen AI usage divides 200 active users by 300 staff. Tool usage uses the same headcount denominator per view and permits overlap between tools. Claude has 150 modeled users, allocated at roughly half of each department and rounded to whole people. The company satisfaction score uses all 168 modeled responses. Skill shares use the modeled counts at each skill level.
 - The Home heatmap uses the displayed whole percentages for all seven departments. Gen AI usage follows the dashboard's adoption thresholds. Green starts at 70%, yellow spans 60% through 69%, and red is below 60%. For each of the other columns, the range from the smallest to the largest displayed share is split into three equal bands. Smaller software and investment shares and larger shares of saved hours are green. Yellow marks the middle band. Equal displayed values in the same column receive the same color.
-- Monthly AI software adds paid seats at their monthly equivalent and other incremental software costs. The first-year AI cost is $230,340, using 12 months of software at the current run rate plus one-time investments. Paid seat assumptions use USD list prices of $20 for ChatGPT Business and $30 for the Microsoft 365 Copilot add-on, based on annual billing. [OpenAI Business Pricing](https://openai.com/business/pricing/) · [Microsoft 365 Copilot Pricing](https://www.microsoft.com/en-us/copilot/solutions/enterprise)
+- Home compares $93,240 in annualized software costs and $137,100 in one-time investments with $230,340 in total first-year AI costs. Monthly software includes paid seats at their monthly equivalent and other incremental software costs. Paid seat assumptions use USD list prices of $20 for ChatGPT Business and $30 for the Microsoft 365 Copilot add-on, based on annual billing. [OpenAI Business Pricing](https://openai.com/business/pricing/) · [Microsoft 365 Copilot Pricing](https://www.microsoft.com/en-us/copilot/solutions/enterprise)
 - The modeled value of freed labor capacity is saved hours multiplied by loaded labor rates of $35–$55 by department. The scenario rates cover assumed employer costs and role mix. US textile wage data provide a base-wage benchmark. [BLS Textile Mills Earnings](https://www.bls.gov/iag/Tgs/iag313.htm)
 - Purchasing applies both sets of unit prices to the same order quantities. The monthly difference is $17,280, from $670,700 to $653,420. The department is at `/departments/purchasing`. The previous link redirects there.
 - Marketing shows monthly campaign revenue from December 2025 to November 2026. The planning series uses the labeled November value of $610,000 and approximate readings for earlier points. The displayed change compares November with December 2025.
-- Sales revenue covers its managed account portfolio. Production values avoided faulty units against the baseline defect rate at the current output, with $12 of variable loss per faulty unit.
+- Content Interactions converts the rates from the supplied Marketing chart to whole interactions per 1,000 impressions. Earlier points are approximate readings. The final points are 44 for AI-assisted content and 30 for other content. Recorded absolute counts take precedence when present in SQLite.
+- Sales revenue covers its managed account portfolio.
+- Production lists Siemens Opcenter APS for planning and scheduling and DELMIA MOM for production and quality management under **Tools to evaluate**. Its usage rates come from the planning scenario. [Siemens Opcenter APS](https://www.siemens.com/en-us/products/opcenter/advanced-planning-scheduling-aps/) · [Dassault Systèmes DELMIA MOM](https://www.3ds.com/products/delmia/manufacturing-operations/manufacturing-operations-management)
 - Logistics models 41,000 dedicated line-haul miles at $2.55 per mile plus separately billed last-mile, warehouse energy, handling, and administrative costs. The components and trend both yield $136,850 for November. Route savings compare 45,000 and 41,000 miles at the same rate. The carrier rate uses the US trucking operating-cost benchmark as an anchor. CO₂ uses 1.298 kilograms per vehicle-mile for medium and heavy freight trucks. Delivery punctuality uses order counts. Inventory forecast accuracy is 100% minus weighted absolute percentage error, floored at zero. [ATRI Operational Costs of Trucking](https://truckingresearch.org/about-atri/atri-research/operational-costs-of-trucking/) · [EPA 2025 Emission Factors, Table 8](https://www.epa.gov/system/files/documents/2025-01/ghg-emission-factors-hub-2025.pdf)
 
 To generate a future migration after a schema change, run `npm run db:generate -- --name <name>`, then `npm run db:migrate`.
